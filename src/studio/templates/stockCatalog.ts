@@ -257,6 +257,14 @@ export const STOCK_CATALOG: StockItem[] = [
     name: '力量训练',
     credit: 'Victor Freitas',
   },
+  {
+    id: 'checklist',
+    file: 'checklist.jpg',
+    photo: '1484480974693-6ca0a78fb36b',
+    category: 'still-life',
+    name: '清单键盘',
+    credit: 'Glenn Carstens-Peters',
+  },
 ];
 
 export type TemplateAssetId = (typeof STOCK_CATALOG)[number]['id'];

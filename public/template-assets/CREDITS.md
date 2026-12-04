@@ -42,7 +42,8 @@ Photographers retain copyright; attribution appreciated (listed below).
 | dessert.jpg | `dessert` | still-life | `1565958011703-44f9829ba187` | Chad Montano |
 | run.jpg | `run` | people | `1552674605-db6ffd4facb5` | Unsplash |
 | lift.jpg | `lift` | people | `1517836357463-d25dfeac3438` | Victor Freitas |
+| checklist.jpg | `checklist` | still-life | `1484480974693-6ca0a78fb36b` | Glenn Carstens-Peters |
 
-Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=29
+Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=30
 
 Scenic slots prefer calm sky / sand / water / cloud bands for typography. `hills.jpg` remains a 2160×3240 Braies portrait for vertical posters.

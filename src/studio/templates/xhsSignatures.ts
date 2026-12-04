@@ -408,10 +408,22 @@ const sigGridFitness: BuiltinTemplate = {
     const hero = await loadTemplateAsset('run');
     const detail = await loadTemplateAsset('lift');
     const pad = 48;
-    const heroH = 640;
-    // Box-sized cover crop (no overshoot) — natural gutter between thumb and day column.
-    const thumb = 168;
-    const listX = pad + thumb + 36;
+    // Shorter hero so the plan field owns the lower 3:4 — no empty black void.
+    const heroH = 540;
+    // Tall lift panel beside the full plan column (box-sized crop, no overshoot).
+    const thumbW = 220;
+    const listX = pad + thumbW + 40;
+    const listTop = heroH + 48;
+    const listBottom = H - 112;
+    const thumbH = listBottom - listTop;
+    const plan = [
+      { day: '一', item: '轻松跑', metric: '6 km' },
+      { day: '三', item: '间歇', metric: '8×400' },
+      { day: '五', item: '力量 + 核心', metric: '45 min' },
+      { day: '日', item: '长距离', metric: '14 km' },
+    ];
+    const rowH = Math.floor((listBottom - listTop) / plan.length);
+    const metricX = W - pad;
     const nodes: SceneNode[] = [
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: ink, name: '底场' }),
       makeImageInRect(frameId, assets, hero, 0, 0, W, heroH, {
@@ -422,64 +434,81 @@ const sigGridFitness: BuiltinTemplate = {
       }),
       makeVeil(frameId, {
         x: 0,
-        y: heroH - 160,
+        y: heroH - 180,
         width: W,
-        height: 160,
-        fill: 'linear-gradient(180deg, rgba(14,14,16,0) 0%, rgba(14,14,16,0.92) 100%)',
+        height: 180,
+        fill: 'linear-gradient(180deg, rgba(14,14,16,0) 0%, rgba(14,14,16,0.95) 100%)',
         name: '衔接晕',
       }),
-      makeImageInRect(frameId, assets, detail, pad, heroH + 48, thumb, thumb, {
+      makeImageInRect(frameId, assets, detail, pad, listTop, thumbW, thumbH, {
         name: '槽位2',
         mask: 'roundRect',
         maskRadius: 6,
         locked: true,
-        focusX: 0.5,
-        focusY: 0.55,
+        focusX: 0.52,
+        focusY: 0.48,
       }),
-      makeRoleText(frameId, 'meta', '城市跑步  ·  第 12 周', pad, 72, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '城市跑步  ·  第 12 周', pad, 64, XHS_SIG_RAMP, {
         name: '刊头',
-        color: 'rgba(242,240,234,0.7)',
+        color: 'rgba(242,240,234,0.72)',
         fontFamily: FONT_META,
-        fontSize: 16,
+        fontSize: 18,
       }),
-      makeRoleText(frameId, 'display', '本周训练', pad, heroH - 56, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '本周训练', pad, heroH - 64, XHS_SIG_RAMP, {
         name: '标题',
         color: bone,
         fontFamily: FONT_HEI,
-        fontSize: 48,
+        fontSize: 52,
         bold: true,
       }),
-    ];
-    const plan = [
-      { day: '一', item: '轻松跑 6 km' },
-      { day: '三', item: '间歇 8×400' },
-      { day: '五', item: '力量 + 核心' },
-      { day: '日', item: '长距离 14 km' },
+      makeLine(frameId, pad, heroH - 12, 72, 0, {
+        stroke: 'rgba(200,191,154,0.55)',
+        strokeWidth: 2,
+        name: '题下线',
+        locked: true,
+      }),
     ];
     plan.forEach((row, i) => {
-      const y = heroH + 48 + i * 100;
+      const y = listTop + i * rowH;
+      const textY = y + Math.round(rowH / 2) - 18;
       nodes.push(
-        makeRoleText(frameId, 'meta', row.day, listX, y + 8, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'meta', row.day, listX, textY, XHS_SIG_RAMP, {
           name: `日${i + 1}`,
           color: accent,
           fontFamily: FONT_META,
-          fontSize: 22,
+          fontSize: 28,
           bold: true,
         }),
-        makeRoleText(frameId, 'body', row.item, listX + 52, y + 10, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'body', row.item, listX + 56, textY + 2, XHS_SIG_RAMP, {
           name: `条目${i + 1}`,
           color: bone,
           fontFamily: FONT_SANS,
-          fontSize: 28,
+          fontSize: 32,
         }),
-        makeLine(frameId, listX, y + 64, W - pad - listX, 0, {
-          stroke: 'rgba(242,240,234,0.12)',
+        makeRoleText(frameId, 'meta', row.metric, metricX, textY + 4, XHS_SIG_RAMP, {
+          name: `量${i + 1}`,
+          color: 'rgba(242,240,234,0.7)',
+          align: 'right',
+          fontFamily: FONT_META,
+          fontSize: 24,
+          bold: true,
+        }),
+        makeLine(frameId, listX, y + rowH - 4, W - pad - listX, 0, {
+          stroke: 'rgba(242,240,234,0.14)',
           strokeWidth: 1,
           name: `线${i + 1}`,
           locked: true,
         }),
       );
     });
+    nodes.push(
+      makeRoleText(frameId, 'meta', '合计  ·  跑量 28 km  ·  力量 1 次', pad, H - 56, XHS_SIG_RAMP, {
+        name: '刊脚',
+        color: 'rgba(242,240,234,0.52)',
+        fontFamily: FONT_META,
+        fontSize: 20,
+      }),
+    );
     return finish(doc, frame, nodes);
   },
 };

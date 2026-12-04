@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.34] — 2026-12-04
+
+### Changed
+
+- Targeted craft: WeChat 摄影头条 type lockup + contrast; 色块头条 authored stage (rail mark, corner ticks, volume); 次条「07条实用清单」as one lockup + exclusive `checklist.jpg`
+- 城市训练周记: plan field fills the lower 3:4 (larger thumb/rows + week footer) — cover-crop box bake and day-label clearance kept
+- Preview cache `v45`
+
 ## [0.1.33] — 2026-12-04
 
 ### Changed

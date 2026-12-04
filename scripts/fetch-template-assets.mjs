@@ -260,6 +260,16 @@ export const STOCK = [
     name: '力量训练',
     credit: 'Victor Freitas',
   },
+  {
+    id: 'checklist',
+    file: 'checklist.jpg',
+    photo: '1484480974693-6ca0a78fb36b',
+    category: 'still-life',
+    name: '清单键盘',
+    credit: 'Glenn Carstens-Peters',
+    // Tall crop for WeChat 次条 right panel (1:1 half ≈ 540×1080).
+    crop: { w: 2000, h: 2500 },
+  },
 ];
 
 function urlFor(photo, crop) {
