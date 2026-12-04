@@ -5,6 +5,21 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.26] — 2026-12-04
+
+### Changed
+
+- Built-in design cases upgraded end-to-end: Xiaohongshu signatures / journal shells, card-type shelf + suites, product square, and side-wing poster / ad / social / WeChat examples
+- Journal atmosphere shifted to stationery editorial — sparse stickers (≤2), desaturated palettes, Song / Hei hierarchy, no candy highlighter / speech-bubble sludge
+- Photo signatures: warmer cohesive plog set, Chinese-first type collision, quieter promo commerce panel, memo habits without fake UI emoji bar
+- XHS card themes diversified away from peach-default; cover drops the HOT pill; suite「攻略成套」uses mistBlue
+- Shared chrome defaults softened (offset cards, window frames, NEW badge, price module spacing); preview thumb cache bumped
+
+### Fixed
+
+- Promo signature contrast bug (yellow eyebrow on yellow product field)
+- Price module dead space / cramped row rhythm on tall cards
+
 ## [0.1.25] — 2026-12-04
 
 ### Changed

@@ -9,7 +9,7 @@
 
 <p align="center">
   <a href="https://marsresearcher.github.io/piclab/"><img src="https://img.shields.io/badge/demo-live-34d3c0?style=flat-square&logo=github" alt="Live demo" /></a>
-  <a href="https://github.com/MarsResearcher/piclab/releases/tag/v0.1.25"><img src="https://img.shields.io/badge/version-0.1.25-0b0e11?style=flat-square" alt="Version" /></a>
+  <a href="https://github.com/MarsResearcher/piclab/releases/tag/v0.1.26"><img src="https://img.shields.io/badge/version-0.1.26-0b0e11?style=flat-square" alt="Version" /></a>
   <a href="https://github.com/MarsResearcher/piclab/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/MarsResearcher/piclab/ci.yml?branch=master&style=flat-square&label=CI" alt="CI" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-1a2027?style=flat-square" alt="MIT" /></a>
   <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript" />
