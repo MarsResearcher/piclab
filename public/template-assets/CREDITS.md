@@ -43,7 +43,16 @@ Photographers retain copyright; attribution appreciated (listed below).
 | run.jpg | `run` | people | `1552674605-db6ffd4facb5` | Unsplash |
 | lift.jpg | `lift` | people | `1517836357463-d25dfeac3438` | Victor Freitas |
 | checklist.jpg | `checklist` | still-life | `1484480974693-6ca0a78fb36b` | Glenn Carstens-Peters |
+| iris.jpg | `iris` | still-life | `1525310072745-f49212b5ac6d` | Unsplash |
+| blossom.jpg | `blossom` | still-life | `1462275646964-a0e3386b89fa` | Unsplash |
+| tea.jpg | `tea` | still-life | `1544787219-7f47ccb76574` | Unsplash |
+| books.jpg | `books` | still-life | `1495446815901-a7297e633e8d` | Kimberly Farmer |
+| notebook.jpg | `notebook` | still-life | `1517842645767-c639042777db` | Unsplash |
+| trail.jpg | `trail` | landscape | `1441974231531-c6227db76b6e` | Łukasz Szmigiel |
+| tomato.jpg | `tomato` | still-life | `1592924357228-91a4daadcfea` | Unsplash |
 
-Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=30
+Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=37
 
 Scenic slots prefer calm sky / sand / water / cloud bands for typography. `hills.jpg` remains a 2160×3240 Braies portrait for vertical posters.
+
+Journal scrapbook plates (v0.1.38): `iris` / `blossom` for 春日; `trail` / `tea` for 愿望墙; `notebook` texture for 习惯; `books` accent for 撕边; `tomato` accent for 三步法. Do not reuse headphones (`product`), mist/Wanaka (`mist`), or 探店 scenic plates across these.

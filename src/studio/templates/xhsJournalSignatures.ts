@@ -3,6 +3,7 @@
  * Atmosphere lives on the canvas; stickers are sparse (≤2) and purposeful.
  * Recipes stay distinct: diary / timeline / sticky stack / paper tips /
  * spring season grid / spiral wish board / emergency memo / three-step card.
+ * v0.1.38: scrapbook / real-photo materials around those recipes (live type kept).
  */
 
 import type { FrameNode, SceneNode, StudioDocument } from '../model';
@@ -10,6 +11,7 @@ import { emptyDoc, makeFrame, makeLine, makeShape } from '../scenes/helpers';
 import type { BuiltinBuildContext, BuiltinTemplate } from './types';
 import { makeRoleText } from './templateType';
 import { makeVeil, placeTextBelow, textBottom } from './templateCraft';
+import { loadTemplateAsset } from './templateAssets';
 import {
   FONT_HAND,
   FONT_HEI,
@@ -21,6 +23,7 @@ import {
   XHS_SIG_H,
   XHS_SIG_RAMP,
   XHS_SIG_W,
+  makePolaroid,
   makeTapeStrip,
   makeTornBand,
 } from './xhsComposition';
@@ -60,12 +63,12 @@ const PAPER = '#FFFCF8';
 const INK = '#1C1916';
 const MUTE = 'rgba(28,25,22,0.52)';
 
-/* 1 — spring: blush field + 2×2 season moments (not a numbered list) */
+/* 1 — spring: blush field + 2×2 season moments + botanical polaroids */
 const sigJournalSpring: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-spring',
     '春日清单 · 手账',
-    '浅粉纸场 + 春感四格 + 一枚植物角贴',
+    '浅粉纸场 + 春感四格 + 植物相框拼贴',
     '生活',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -74,6 +77,7 @@ const sigJournalSpring: BuiltinTemplate = {
     const field = '#F3E4E6';
     const accent = '#B86B78';
     const cell = 'rgba(184,107,120,0.08)';
+    const tape = '#C9A090';
     const { doc, frameId } = emptyDoc('春日清单', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
     const pad = 48;
@@ -82,8 +86,10 @@ const sigJournalSpring: BuiltinTemplate = {
     const pageW = W - pad * 2;
     const pageH = H - pad * 2;
     const colX = pageX + 44;
+    const iris = await loadTemplateAsset('iris');
+    const blossom = await loadTemplateAsset('blossom');
 
-    const kicker = makeRoleText(frameId, 'meta', '春日  ·  第 03 期', colX, pageY + 48, XHS_SIG_RAMP, {
+    const kicker = makeRoleText(frameId, 'meta', '春日  ·  第 03 期', colX, pageY + 56, XHS_SIG_RAMP, {
       name: '副标',
       color: accent,
       fontFamily: FONT_META,
@@ -139,6 +145,14 @@ const sigJournalSpring: BuiltinTemplate = {
           radius: 20,
         },
       }),
+      makeTapeStrip(frameId, {
+        x: W / 2 - 100,
+        y: pageY - 16,
+        width: 200,
+        height: 34,
+        fill: tape,
+        deg: -3,
+      }),
       kicker,
       title,
       makeLine(frameId, colX, textBottom(title) + 12, 88, 0, {
@@ -149,6 +163,25 @@ const sigJournalSpring: BuiltinTemplate = {
       }),
       tip,
       quote,
+      ...makePolaroid(frameId, assets, blossom, {
+        x: W - 214,
+        y: pageY + 20,
+        width: 148,
+        height: 176,
+        pad: 10,
+        footer: 24,
+        deg: 8,
+        slotName: '樱花片',
+        frameName: '樱花框',
+      }),
+      makeTapeStrip(frameId, {
+        x: W - 186,
+        y: pageY + 10,
+        width: 84,
+        height: 24,
+        fill: 'rgba(184,107,120,0.55)',
+        deg: 14,
+      }),
     ];
 
     const moments = [
@@ -157,7 +190,7 @@ const sigJournalSpring: BuiltinTemplate = {
       { mark: '食', t: '一顿轻食', d: '时令菜简单炒一盘' },
       { mark: '记', t: '记下天气', d: '风 · 温度 · 路上气味' },
     ];
-    const gridTop = textBottom(quote) + 36;
+    const gridTop = Math.max(textBottom(quote) + 36, pageY + 210);
     const footerY = pageY + pageH - 88;
     const gridH = footerY - gridTop - 24;
     const gap = 20;
@@ -227,23 +260,36 @@ const sigJournalSpring: BuiltinTemplate = {
           fontSize: 18,
         },
       ),
-      await placeSticker(frameId, assets, 'illust-plant', W - 200, H - 268, {
-        width: 132,
-        deg: -4,
-        locked: true,
-        opacity: 0.92,
+      ...makePolaroid(frameId, assets, iris, {
+        x: W - 200,
+        y: footerY - 24,
+        width: 128,
+        height: 152,
+        pad: 9,
+        footer: 22,
+        deg: -6,
+        slotName: '鸢尾片',
+        frameName: '鸢尾框',
+      }),
+      makeTapeStrip(frameId, {
+        x: W - 172,
+        y: footerY - 32,
+        width: 70,
+        height: 20,
+        fill: tape,
+        deg: -16,
       }),
     );
     return finish(doc, frame, nodes);
   },
 };
 
-/* 2 — wishlist spiral: wish-board collage (not lined checkbox rows) */
+/* 2 — wishlist spiral: wish-board + object/place polaroids */
 const sigJournalWishlist: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-wishlist',
     '愿望清单 · 线圈本',
-    '线圈纸壳 + 愿望墙拼贴 + 分类小卡',
+    '线圈纸壳 + 本季主愿 + 愿望墙 + 物件相框',
     '生活',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -252,6 +298,7 @@ const sigJournalWishlist: BuiltinTemplate = {
     const field = '#E8DFD2';
     const accent = '#8B5A3C';
     const chip = 'rgba(139,90,60,0.07)';
+    const tape = '#B89578';
     const { doc, frameId } = emptyDoc('愿望清单', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
     const paperX = 56;
@@ -259,6 +306,8 @@ const sigJournalWishlist: BuiltinTemplate = {
     const paperW = W - 112;
     const paperH = H - 112;
     const colX = paperX + 84;
+    const trail = await loadTemplateAsset('trail');
+    const tea = await loadTemplateAsset('tea');
 
     const hero = { tag: '本季', t: '去一趟近郊小旅', d: '春末或初秋，带本小书' };
     const items = [
@@ -305,6 +354,14 @@ const sigJournalWishlist: BuiltinTemplate = {
           paper: PAPER,
         },
       }),
+      makeTapeStrip(frameId, {
+        x: colX + 280,
+        y: paperY + 36,
+        width: 110,
+        height: 28,
+        fill: tape,
+        deg: 8,
+      }),
       kicker,
       title,
       makeLine(frameId, colX, textBottom(title) + 12, 72, 0, {
@@ -316,12 +373,15 @@ const sigJournalWishlist: BuiltinTemplate = {
     ];
 
     const heroY = textBottom(title) + 36;
-    const heroH = 168;
+    const heroH = 188;
+    const heroW = paperW - 140;
+    const photoW = 148;
+    const textW = heroW - photoW - 28;
     nodes.push(
       makeShape(frameId, 'roundRect', {
         x: colX,
         y: heroY,
-        width: paperW - 140,
+        width: heroW,
         height: heroH,
         fill: 'rgba(139,90,60,0.1)',
         stroke: 'rgba(139,90,60,0.22)',
@@ -330,35 +390,57 @@ const sigJournalWishlist: BuiltinTemplate = {
         name: '主愿底',
         locked: true,
       }),
-      makeRoleText(frameId, 'meta', hero.tag, colX + 32, heroY + 40, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', hero.tag, colX + 32, heroY + 44, XHS_SIG_RAMP, {
         name: '主愿标',
         color: accent,
         fontFamily: FONT_META,
         fontSize: 16,
         bold: true,
       }),
-      makeRoleText(frameId, 'display', hero.t, colX + 32, heroY + 88, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', hero.t, colX + 32, heroY + 96, XHS_SIG_RAMP, {
         name: '主愿题',
         color: INK,
         fontFamily: FONT_HEI,
         fontSize: 34,
         bold: true,
       }),
-      makeRoleText(frameId, 'caption', hero.d, colX + 32, heroY + 132, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'caption', hero.d, colX + 32, heroY + 140, XHS_SIG_RAMP, {
         name: '主愿说',
         color: MUTE,
         fontFamily: FONT_KAI,
         fontSize: 22,
       }),
+      ...makePolaroid(frameId, assets, trail, {
+        x: colX + textW + 8,
+        y: heroY + 16,
+        width: photoW,
+        height: heroH - 28,
+        pad: 10,
+        footer: 22,
+        deg: 3,
+        slotName: '小旅片',
+        frameName: '小旅框',
+      }),
+      makeTapeStrip(frameId, {
+        x: colX + textW + 36,
+        y: heroY + 8,
+        width: 72,
+        height: 22,
+        fill: 'rgba(139,90,60,0.5)',
+        deg: -8,
+      }),
     );
 
     const boardTop = heroY + heroH + 28;
-    const footerY = paperY + paperH - 56;
-    const boardH = footerY - boardTop - 20;
+    // Reserve a scrapbook dock under the wish wall for the tea polaroid.
+    const dockH = 168;
+    const footerY = paperY + paperH - 48;
+    const boardBottom = footerY - dockH;
+    const boardH = boardBottom - boardTop - 12;
     const cols = 2;
     const rows = 4;
     const gapX = 18;
-    const gapY = 16;
+    const gapY = 14;
     const chipW = (paperW - 140 - gapX) / cols;
     const chipH = (boardH - gapY * (rows - 1)) / rows;
     items.forEach((item, i) => {
@@ -401,7 +483,7 @@ const sigJournalWishlist: BuiltinTemplate = {
         'caption',
         '勾掉一项就够开心  ·  不赶进度',
         colX,
-        footerY + 8,
+        boardBottom + 36,
         XHS_SIG_RAMP,
         {
           name: '页脚',
@@ -410,6 +492,25 @@ const sigJournalWishlist: BuiltinTemplate = {
           fontSize: 18,
         },
       ),
+      ...makePolaroid(frameId, assets, tea, {
+        x: W - 248,
+        y: boardBottom + 4,
+        width: 148,
+        height: dockH - 12,
+        pad: 10,
+        footer: 24,
+        deg: -5,
+        slotName: '茶点片',
+        frameName: '茶点框',
+      }),
+      makeTapeStrip(frameId, {
+        x: W - 216,
+        y: boardBottom - 4,
+        width: 76,
+        height: 22,
+        fill: tape,
+        deg: 10,
+      }),
     );
     return finish(doc, frame, nodes);
   },
@@ -991,7 +1092,7 @@ const sigJournalTorn: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-torn',
     '撕边笔记 · 日记',
-    '纸壳 + 撕边带 + 多段随记 + 三感',
+    '纸壳 + 撕边带 + 书脊相框 + 三感',
     '手账',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -1007,6 +1108,7 @@ const sigJournalTorn: BuiltinTemplate = {
     const pageW = W - 112;
     const pageH = H - 128;
     const colX = W / 2;
+    const books = await loadTemplateAsset('books');
 
     const date = makeRoleText(frameId, 'meta', '3 月 12 日  ·  周三', colX, pageY + 48, XHS_SIG_RAMP, {
       name: '日期',
@@ -1058,6 +1160,25 @@ const sigJournalTorn: BuiltinTemplate = {
         height: 36,
         fill: 'rgba(138,107,90,0.45)',
         deg: -4,
+      }),
+      ...makePolaroid(frameId, assets, books, {
+        x: pageX + 36,
+        y: pageY + 28,
+        width: 132,
+        height: 158,
+        pad: 9,
+        footer: 22,
+        deg: -8,
+        slotName: '书脊片',
+        frameName: '书脊框',
+      }),
+      makeTapeStrip(frameId, {
+        x: pageX + 58,
+        y: pageY + 20,
+        width: 72,
+        height: 22,
+        fill: 'rgba(138,107,90,0.5)',
+        deg: -14,
       }),
       date,
       title,
@@ -1230,7 +1351,7 @@ const sigJournalSteps: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-steps',
     '三步法 · 家常菜',
-    '步骤卡 + 编号节奏 + 备料条',
+    '步骤卡 + 备料条 + 番茄静物角',
     '生活',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -1240,6 +1361,7 @@ const sigJournalSteps: BuiltinTemplate = {
     const accent = '#A86B4A';
     const { doc, frameId } = emptyDoc('三步法干货', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
+    const tomato = await loadTemplateAsset('tomato');
     const steps = [
       { n: '01', t: '焯一下牛肉', d: '热水下去，撇掉浮沫，肉更干净不腥。' },
       { n: '02', t: '番茄炒出沙', d: '多炒一会儿出红油，汤底才有味道。' },
@@ -1489,6 +1611,25 @@ const sigJournalSteps: BuiltinTemplate = {
         deg: 18,
         locked: true,
         opacity: 0.85,
+      }),
+      ...makePolaroid(frameId, assets, tomato, {
+        x: W - 228,
+        y: 168,
+        width: 140,
+        height: 168,
+        pad: 10,
+        footer: 22,
+        deg: 7,
+        slotName: '番茄片',
+        frameName: '番茄框',
+      }),
+      makeTapeStrip(frameId, {
+        x: W - 198,
+        y: 160,
+        width: 72,
+        height: 22,
+        fill: 'rgba(168,107,74,0.55)',
+        deg: -12,
       }),
     );
     return finish(doc, frame, nodes);

@@ -873,23 +873,35 @@ const sigTravelListicle: BuiltinTemplate = {
 
 /* 11 — memo habits: no fake UI emoji bar, soft highlight */
 const sigMemoUiHabits: BuiltinTemplate = {
-  ...sigMeta('sig-memo-ui-habits', '记事本 · 习惯', '点阵纸 + 晨午晚三带 + 周打卡', 'knowledge'),
+  ...sigMeta('sig-memo-ui-habits', '记事本 · 习惯', '笔记本纸纹 + 晨午晚三带 + 周打卡', 'knowledge'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
     const paper = '#FAF7F0';
     const ink = '#1A1510';
     const hi = '#EFE2C8';
+    const tape = '#C4A882';
     const { doc, frameId } = emptyDoc('记事本习惯', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', paper);
-    const paperTex = await loadTemplateAsset('paper');
+    // Dedicated notebook plate — not the open-book `paper` reserved elsewhere.
+    const paperTex = await loadTemplateAsset('notebook');
     const nodes: SceneNode[] = [
       makeCoverImage(frameId, assets, paperTex, W, H, {
         name: '底图',
         locked: true,
-        opacity: 0.28,
+        opacity: 0.42,
+        focusX: 0.45,
+        focusY: 0.55,
       }),
-      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: 'rgba(250,247,240,0.9)', name: '底场' }),
+      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: 'rgba(250,247,240,0.78)', name: '底场' }),
+      makeTapeStrip(frameId, {
+        x: W - 210,
+        y: 48,
+        width: 132,
+        height: 30,
+        fill: tape,
+        deg: 8,
+      }),
     ];
     for (let x = 64; x < W - 40; x += 72) {
       for (let y = 200; y < H - 280; y += 72) {
