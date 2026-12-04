@@ -8,9 +8,9 @@ import type { FrameNode, SceneNode, StudioDocument } from '../model';
 import { emptyDoc, makeFrame, makeLine, makeShape } from '../scenes/helpers';
 import type { BuiltinBuildContext, BuiltinTemplate } from './types';
 import { loadTemplateAsset, makeCoverImage, makeImageInRect } from './templateAssets';
-import { makeVeil } from './templateCraft';
+import { makeVeil, placeTextBelow, textBottom } from './templateCraft';
 import { makeRoleText } from './templateType';
-import { makeAccentBar, makeNumberBadge } from './xhsCraft';
+import { makeAccentBar } from './xhsCraft';
 import {
   FONT_HEI,
   FONT_KAI,
@@ -873,7 +873,7 @@ const sigTravelListicle: BuiltinTemplate = {
 
 /* 11 — memo habits: no fake UI emoji bar, soft highlight */
 const sigMemoUiHabits: BuiltinTemplate = {
-  ...sigMeta('sig-memo-ui-habits', '记事本 · 习惯', '点阵纸 + 编号清单 + 周打卡', 'knowledge'),
+  ...sigMeta('sig-memo-ui-habits', '记事本 · 习惯', '点阵纸 + 晨午晚三带 + 周打卡', 'knowledge'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
@@ -906,76 +906,112 @@ const sigMemoUiHabits: BuiltinTemplate = {
         );
       }
     }
-    const habits = [
-      { t: '早起后先喝水', d: '起床第一杯，温的就好' },
-      { t: '单词卡每日 20 个', d: '通勤路上翻完一叠' },
-      { t: '晚间数字排毒', d: '九点后把手机留在客厅' },
-      { t: '周末复盘一次', d: '三行：做成 / 卡壳 / 下周' },
-      { t: '跟人讲一遍', d: '讲清楚才算真学会' },
-      { t: '睡前写三行总结', d: '别写长，写完就关灯' },
-    ];
-    nodes.push(
-      makeRoleText(frameId, 'display', '六大学习习惯', 64, 80, XHS_SIG_RAMP, {
-        name: '标题',
-        color: ink,
-        fontFamily: FONT_HEI,
-        fontSize: 48,
-        bold: true,
-      }),
-      makeRoleText(frameId, 'caption', '开学季  ·  每天可执行', 64, 140, XHS_SIG_RAMP, {
+
+    const title = makeRoleText(frameId, 'display', '一日学习习惯', 64, 72, XHS_SIG_RAMP, {
+      name: '标题',
+      color: ink,
+      fontFamily: FONT_HEI,
+      fontSize: 46,
+      bold: true,
+    });
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'caption', '开学季  ·  按晨 / 午 / 晚拆开', 64, 0, XHS_SIG_RAMP, {
         name: '副标',
         color: 'rgba(26,21,16,0.45)',
         fontFamily: FONT_META,
         fontSize: 18,
       }),
-      makeLine(frameId, 64, 178, 120, 0, {
+      22,
+    );
+    nodes.push(
+      title,
+      sub,
+      makeLine(frameId, 64, textBottom(title) + 12, 120, 0, {
         stroke: ink,
         strokeWidth: 2,
         name: '标题线',
         locked: true,
       }),
     );
-    const listTop = 210;
+
+    const bands = [
+      {
+        when: '晨',
+        clock: '07:00–09:00',
+        items: [
+          { t: '早起先喝水', d: '起床第一杯，温的就好' },
+          { t: '单词卡 20 个', d: '通勤路上翻完一叠' },
+        ],
+      },
+      {
+        when: '午',
+        clock: '12:30–14:00',
+        items: [
+          { t: '跟人讲一遍', d: '讲清楚才算真学会' },
+          { t: '周末复盘一次', d: '三行：做成 / 卡壳 / 下周' },
+        ],
+      },
+      {
+        when: '晚',
+        clock: '21:00–22:30',
+        items: [
+          { t: '数字排毒', d: '九点后把手机留在客厅' },
+          { t: '睡前写三行', d: '别写长，写完就关灯' },
+        ],
+      },
+    ];
+
     const weekY = H - 220;
-    const habitStep = (weekY - 40 - listTop) / habits.length;
-    habits.forEach((h, i) => {
-      const yy = listTop + i * habitStep;
-      if (i % 2 === 0) {
-        nodes.push(
-          makeVeil(frameId, {
-            x: 48,
-            y: yy - 28,
-            width: W - 96,
-            height: Math.min(120, habitStep - 16),
-            fill: hi,
-            name: `高亮${i + 1}`,
-          }),
-        );
-      }
+    const bandTop = textBottom(sub) + 36;
+    const bandH = (weekY - 36 - bandTop - 24) / bands.length;
+    bands.forEach((band, bi) => {
+      const y = bandTop + bi * (bandH + 12);
       nodes.push(
-        ...makeNumberBadge(frameId, {
-          x: 72,
-          y: yy - 4,
-          size: 44,
-          fill: ink,
-          ink: paper,
-          num: String(i + 1),
-          ramp: XHS_SIG_RAMP,
+        makeShape(frameId, 'roundRect', {
+          x: 48,
+          y,
+          width: W - 96,
+          height: bandH,
+          fill: bi === 1 ? hi : 'rgba(26,21,16,0.035)',
+          stroke: 'rgba(26,21,16,0.1)',
+          strokeWidth: 1,
+          cornerRadius: 16,
+          name: `时段底${bi + 1}`,
+          locked: true,
         }),
-        makeRoleText(frameId, 'body', h.t, 140, yy + 6, XHS_SIG_RAMP, {
-          name: `条目${i + 1}`,
+        makeRoleText(frameId, 'display', band.when, 84, y + bandH * 0.42, XHS_SIG_RAMP, {
+          name: `时段${bi + 1}`,
           color: ink,
           fontFamily: FONT_HEI,
-          fontSize: 30,
+          fontSize: 40,
           bold: true,
         }),
-        makeRoleText(frameId, 'caption', h.d, 140, yy + 52, XHS_SIG_RAMP, {
-          name: `说明${i + 1}`,
-          color: 'rgba(26,21,16,0.48)',
-          fontFamily: FONT_SANS,
-          fontSize: 20,
+        makeRoleText(frameId, 'meta', band.clock, 84, y + bandH * 0.68, XHS_SIG_RAMP, {
+          name: `钟点${bi + 1}`,
+          color: 'rgba(26,21,16,0.45)',
+          fontFamily: FONT_META,
+          fontSize: 16,
         }),
       );
+      band.items.forEach((item, ii) => {
+        const ix = 220 + ii * 400;
+        nodes.push(
+          makeRoleText(frameId, 'body', item.t, ix, y + bandH * 0.34, XHS_SIG_RAMP, {
+            name: `习惯${bi + 1}-${ii + 1}`,
+            color: ink,
+            fontFamily: FONT_HEI,
+            fontSize: 28,
+            bold: true,
+          }),
+          makeRoleText(frameId, 'caption', item.d, ix, y + bandH * 0.62, XHS_SIG_RAMP, {
+            name: `习惯说${bi + 1}-${ii + 1}`,
+            color: 'rgba(26,21,16,0.48)',
+            fontFamily: FONT_SANS,
+            fontSize: 20,
+          }),
+        );
+      });
     });
 
     const days = ['一', '二', '三', '四', '五', '六', '日'];

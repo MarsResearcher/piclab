@@ -2,14 +2,13 @@
  * Journal / stationery signatures — paper shells with disciplined type.
  * Atmosphere lives on the canvas; stickers are sparse (≤2) and purposeful.
  * Recipes stay distinct: diary / timeline / sticky stack / paper tips /
- * spring list / spiral wishlist / emergency memo / three-step card.
+ * spring season grid / spiral wish board / emergency memo / three-step card.
  */
 
 import type { FrameNode, SceneNode, StudioDocument } from '../model';
 import { emptyDoc, makeFrame, makeLine, makeShape } from '../scenes/helpers';
 import type { BuiltinBuildContext, BuiltinTemplate } from './types';
 import { makeRoleText } from './templateType';
-import { makeCheckBox, makeNumberBadge } from './xhsCraft';
 import { makeVeil, placeTextBelow, textBottom } from './templateCraft';
 import {
   FONT_HAND,
@@ -61,12 +60,12 @@ const PAPER = '#FFFCF8';
 const INK = '#1C1916';
 const MUTE = 'rgba(28,25,22,0.52)';
 
-/* 1 — spring: blush field + seasonal list that fills the page */
+/* 1 — spring: blush field + 2×2 season moments (not a numbered list) */
 const sigJournalSpring: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-spring',
     '春日清单 · 手账',
-    '浅粉纸场 + 四季小事 + 一枚植物角贴',
+    '浅粉纸场 + 春感四格 + 一枚植物角贴',
     '生活',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -74,6 +73,7 @@ const sigJournalSpring: BuiltinTemplate = {
     const H = XHS_SIG_H;
     const field = '#F3E4E6';
     const accent = '#B86B78';
+    const cell = 'rgba(184,107,120,0.08)';
     const { doc, frameId } = emptyDoc('春日清单', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
     const pad = 48;
@@ -83,7 +83,7 @@ const sigJournalSpring: BuiltinTemplate = {
     const pageH = H - pad * 2;
     const colX = pageX + 44;
 
-    const kicker = makeRoleText(frameId, 'meta', '春日  ·  第 03 期', colX, pageY + 56, XHS_SIG_RAMP, {
+    const kicker = makeRoleText(frameId, 'meta', '春日  ·  第 03 期', colX, pageY + 48, XHS_SIG_RAMP, {
       name: '副标',
       color: accent,
       fontFamily: FONT_META,
@@ -95,20 +95,30 @@ const sigJournalSpring: BuiltinTemplate = {
         name: '标题',
         color: INK,
         fontFamily: FONT_HEI,
-        fontSize: 54,
+        fontSize: 52,
         bold: true,
       }),
-      24,
+      22,
     );
     const tip = placeTextBelow(
       title,
-      makeRoleText(frameId, 'caption', '四件小事，把季节放进日常', colX, 0, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'caption', '把季节拆成四格，随手记', colX, 0, XHS_SIG_RAMP, {
         name: '提示',
         color: MUTE,
         fontFamily: FONT_KAI,
         fontSize: 24,
       }),
-      32,
+      26,
+    );
+    const quote = placeTextBelow(
+      tip,
+      makeRoleText(frameId, 'script', '风暖了，人也该慢一点', colX, 0, XHS_SIG_RAMP, {
+        name: '春句',
+        color: accent,
+        fontFamily: FONT_HAND,
+        fontSize: 34,
+      }),
+      36,
     );
 
     const nodes: SceneNode[] = [
@@ -131,61 +141,67 @@ const sigJournalSpring: BuiltinTemplate = {
       }),
       kicker,
       title,
-      makeLine(frameId, colX, textBottom(title) + 14, 88, 0, {
+      makeLine(frameId, colX, textBottom(title) + 12, 88, 0, {
         stroke: accent,
         strokeWidth: 2,
         name: '标题线',
         locked: true,
       }),
       tip,
+      quote,
     ];
 
-    const sections = [
-      { t: '出门走动一下', d: '散步或拉伸十五分钟，让身体慢慢醒过来。' },
-      { t: '把光放进房间', d: '拉开窗帘，换一盆当季小花，情绪也会变亮。' },
-      { t: '一顿轻食', d: '用时令蔬菜做一顿简单早餐，味觉也是季节。' },
-      { t: '记下今日天气', d: '风、温度、路上的气味——给以后的自己留一行。' },
+    const moments = [
+      { mark: '光', t: '拉开窗帘', d: '让上午的光落进房间' },
+      { mark: '风', t: '出门走一圈', d: '散步十五分钟就够' },
+      { mark: '食', t: '一顿轻食', d: '时令菜简单炒一盘' },
+      { mark: '记', t: '记下天气', d: '风 · 温度 · 路上气味' },
     ];
-    const listTop = textBottom(tip) + 40;
-    const footerY = pageY + pageH - 120;
-    const step = (footerY - listTop - 40) / sections.length;
-    sections.forEach((s, i) => {
-      const yy = listTop + i * step;
+    const gridTop = textBottom(quote) + 36;
+    const footerY = pageY + pageH - 88;
+    const gridH = footerY - gridTop - 24;
+    const gap = 20;
+    const cellW = (pageW - 88 - gap) / 2;
+    const cellH = (gridH - gap) / 2;
+    moments.forEach((m, i) => {
+      const col = i % 2;
+      const row = Math.floor(i / 2);
+      const x = colX + col * (cellW + gap);
+      const y = gridTop + row * (cellH + gap);
       nodes.push(
-        ...makeNumberBadge(frameId, {
-          x: colX,
-          y: yy,
-          size: 48,
-          fill: accent,
-          ink: PAPER,
-          num: String(i + 1),
-          ramp: XHS_SIG_RAMP,
+        makeShape(frameId, 'roundRect', {
+          x,
+          y,
+          width: cellW,
+          height: cellH,
+          fill: cell,
+          stroke: 'rgba(184,107,120,0.18)',
+          strokeWidth: 1,
+          cornerRadius: 18,
+          name: `春格${i + 1}`,
+          locked: true,
         }),
-        makeRoleText(frameId, 'display', s.t, colX + 72, yy + 8, XHS_SIG_RAMP, {
-          name: `条目${i + 1}`,
-          color: INK,
+        makeRoleText(frameId, 'display', m.mark, x + 28, y + cellH * 0.28, XHS_SIG_RAMP, {
+          name: `春记${i + 1}`,
+          color: accent,
           fontFamily: FONT_HEI,
-          fontSize: 34,
+          fontSize: 48,
           bold: true,
         }),
-        makeRoleText(frameId, 'body', s.d, colX + 72, yy + 64, XHS_SIG_RAMP, {
-          name: `说明${i + 1}`,
+        makeRoleText(frameId, 'body', m.t, x + 28, y + cellH * 0.55, XHS_SIG_RAMP, {
+          name: `春题${i + 1}`,
+          color: INK,
+          fontFamily: FONT_HEI,
+          fontSize: 28,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'caption', m.d, x + 28, y + cellH * 0.74, XHS_SIG_RAMP, {
+          name: `春说${i + 1}`,
           color: MUTE,
           fontFamily: FONT_SANS,
-          fontSize: 24,
-          lineHeight: 1.45,
+          fontSize: 20,
         }),
       );
-      if (i < sections.length - 1) {
-        nodes.push(
-          makeLine(frameId, colX + 72, yy + step - 28, pageW - 180, 0, {
-            stroke: 'rgba(28,25,22,0.08)',
-            strokeWidth: 1,
-            name: `分隔${i + 1}`,
-            locked: true,
-          }),
-        );
-      }
     });
 
     nodes.push(
@@ -211,8 +227,8 @@ const sigJournalSpring: BuiltinTemplate = {
           fontSize: 18,
         },
       ),
-      await placeSticker(frameId, assets, 'illust-plant', W - 200, H - 280, {
-        width: 140,
+      await placeSticker(frameId, assets, 'illust-plant', W - 200, H - 268, {
+        width: 132,
         deg: -4,
         locked: true,
         opacity: 0.92,
@@ -222,12 +238,12 @@ const sigJournalSpring: BuiltinTemplate = {
   },
 };
 
-/* 2 — wishlist spiral: denser checklist filling the coil page */
+/* 2 — wishlist spiral: wish-board collage (not lined checkbox rows) */
 const sigJournalWishlist: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-wishlist',
     '愿望清单 · 线圈本',
-    '线圈纸壳 + 勾选行 + 细行线',
+    '线圈纸壳 + 愿望墙拼贴 + 分类小卡',
     '生活',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -235,6 +251,7 @@ const sigJournalWishlist: BuiltinTemplate = {
     const H = XHS_SIG_H;
     const field = '#E8DFD2';
     const accent = '#8B5A3C';
+    const chip = 'rgba(139,90,60,0.07)';
     const { doc, frameId } = emptyDoc('愿望清单', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
     const paperX = 56;
@@ -243,10 +260,10 @@ const sigJournalWishlist: BuiltinTemplate = {
     const paperH = H - 112;
     const colX = paperX + 84;
 
+    const hero = { tag: '本季', t: '去一趟近郊小旅', d: '春末或初秋，带本小书' };
     const items = [
       { tag: '读', t: '读完一本新书' },
       { tag: '厨', t: '学会一道家常菜' },
-      { tag: '行', t: '去一趟近郊小旅' },
       { tag: '整', t: '整理好自己的桌面' },
       { tag: '信', t: '给朋友写一封信' },
       { tag: '茶', t: '坐下来喝杯安静的茶' },
@@ -255,7 +272,7 @@ const sigJournalWishlist: BuiltinTemplate = {
       { tag: '花', t: '给房间换一束当季花' },
     ];
 
-    const kicker = makeRoleText(frameId, 'meta', '愿望清单  ·  慢慢做', colX, paperY + 48, XHS_SIG_RAMP, {
+    const kicker = makeRoleText(frameId, 'meta', '愿望墙  ·  慢慢做', colX, paperY + 44, XHS_SIG_RAMP, {
       name: '副标',
       color: accent,
       fontFamily: FONT_META,
@@ -267,10 +284,10 @@ const sigJournalWishlist: BuiltinTemplate = {
         name: '标题',
         color: INK,
         fontFamily: FONT_HEI,
-        fontSize: 48,
+        fontSize: 46,
         bold: true,
       }),
-      24,
+      22,
     );
 
     const nodes: SceneNode[] = [
@@ -298,36 +315,82 @@ const sigJournalWishlist: BuiltinTemplate = {
       }),
     ];
 
-    const listTop = textBottom(title) + 40;
-    const footerY = paperY + paperH - 64;
-    const step = (footerY - listTop - 24) / items.length;
+    const heroY = textBottom(title) + 36;
+    const heroH = 168;
+    nodes.push(
+      makeShape(frameId, 'roundRect', {
+        x: colX,
+        y: heroY,
+        width: paperW - 140,
+        height: heroH,
+        fill: 'rgba(139,90,60,0.1)',
+        stroke: 'rgba(139,90,60,0.22)',
+        strokeWidth: 1.5,
+        cornerRadius: 16,
+        name: '主愿底',
+        locked: true,
+      }),
+      makeRoleText(frameId, 'meta', hero.tag, colX + 32, heroY + 40, XHS_SIG_RAMP, {
+        name: '主愿标',
+        color: accent,
+        fontFamily: FONT_META,
+        fontSize: 16,
+        bold: true,
+      }),
+      makeRoleText(frameId, 'display', hero.t, colX + 32, heroY + 88, XHS_SIG_RAMP, {
+        name: '主愿题',
+        color: INK,
+        fontFamily: FONT_HEI,
+        fontSize: 34,
+        bold: true,
+      }),
+      makeRoleText(frameId, 'caption', hero.d, colX + 32, heroY + 132, XHS_SIG_RAMP, {
+        name: '主愿说',
+        color: MUTE,
+        fontFamily: FONT_KAI,
+        fontSize: 22,
+      }),
+    );
+
+    const boardTop = heroY + heroH + 28;
+    const footerY = paperY + paperH - 56;
+    const boardH = footerY - boardTop - 20;
+    const cols = 2;
+    const rows = 4;
+    const gapX = 18;
+    const gapY = 16;
+    const chipW = (paperW - 140 - gapX) / cols;
+    const chipH = (boardH - gapY * (rows - 1)) / rows;
     items.forEach((item, i) => {
-      const yy = listTop + i * step;
+      const c = i % cols;
+      const r = Math.floor(i / cols);
+      const x = colX + c * (chipW + gapX);
+      const y = boardTop + r * (chipH + gapY);
       nodes.push(
-        makeCheckBox(frameId, {
-          x: colX,
-          y: yy,
-          size: 28,
-          stroke: accent,
+        makeShape(frameId, 'roundRect', {
+          x,
+          y,
+          width: chipW,
+          height: chipH,
+          fill: chip,
+          stroke: 'rgba(139,90,60,0.16)',
+          strokeWidth: 1,
+          cornerRadius: 12,
+          name: `愿卡${i + 1}`,
+          locked: true,
         }),
-        makeRoleText(frameId, 'meta', item.tag, colX + 48, yy + 14, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'meta', item.tag, x + 22, y + chipH * 0.36, XHS_SIG_RAMP, {
           name: `类${i + 1}`,
           color: accent,
           fontFamily: FONT_META,
           fontSize: 16,
           bold: true,
         }),
-        makeRoleText(frameId, 'body', item.t, colX + 88, yy + 14, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'body', item.t, x + 58, y + chipH * 0.36, XHS_SIG_RAMP, {
           name: `条目${i + 1}`,
           color: INK,
           fontFamily: FONT_KAI,
-          fontSize: 28,
-        }),
-        makeLine(frameId, colX, yy + step - 18, paperW - 150, 0, {
-          stroke: 'rgba(139,90,60,0.2)',
-          strokeWidth: 1,
-          name: `行线${i}`,
-          locked: true,
+          fontSize: 24,
         }),
       );
     });
@@ -928,7 +991,7 @@ const sigJournalTorn: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-torn',
     '撕边笔记 · 日记',
-    '纸壳 + 撕边带 + 多段随记',
+    '纸壳 + 撕边带 + 多段随记 + 三感',
     '手账',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -940,12 +1003,12 @@ const sigJournalTorn: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('撕边笔记', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
     const pageX = 56;
-    const pageY = 72;
+    const pageY = 64;
     const pageW = W - 112;
-    const pageH = H - 144;
+    const pageH = H - 128;
     const colX = W / 2;
 
-    const date = makeRoleText(frameId, 'meta', '3 月 12 日  ·  周三', colX, pageY + 56, XHS_SIG_RAMP, {
+    const date = makeRoleText(frameId, 'meta', '3 月 12 日  ·  周三', colX, pageY + 48, XHS_SIG_RAMP, {
       name: '日期',
       align: 'center',
       color: accent,
@@ -959,10 +1022,10 @@ const sigJournalTorn: BuiltinTemplate = {
         align: 'center',
         color: INK,
         fontFamily: FONT_HEI,
-        fontSize: 48,
+        fontSize: 46,
         bold: true,
       }),
-      24,
+      22,
     );
 
     const entries = [
@@ -990,7 +1053,7 @@ const sigJournalTorn: BuiltinTemplate = {
       }),
       makeTapeStrip(frameId, {
         x: W / 2 - 90,
-        y: pageY - 20,
+        y: pageY - 18,
         width: 180,
         height: 36,
         fill: 'rgba(138,107,90,0.45)',
@@ -1001,7 +1064,6 @@ const sigJournalTorn: BuiltinTemplate = {
     ];
 
     let prev = title;
-    const entryGap = 44;
     for (let i = 0; i < entries.length; i++) {
       const line = placeTextBelow(
         prev,
@@ -1012,14 +1074,14 @@ const sigJournalTorn: BuiltinTemplate = {
           fontFamily: FONT_KAI,
           fontSize: 26,
         }),
-        i === 0 ? 48 : entryGap,
+        i === 0 ? 40 : 36,
       );
       nodes.push(line);
       prev = line;
     }
 
-    const bandY = textBottom(prev) + 40;
-    const quote = makeRoleText(frameId, 'script', '慢一点也没关系', colX, bandY + 72, XHS_SIG_RAMP, {
+    const bandY = textBottom(prev) + 24;
+    const quote = makeRoleText(frameId, 'script', '慢一点也没关系', colX, bandY + 68, XHS_SIG_RAMP, {
       name: '撕边句',
       align: 'center',
       color: INK,
@@ -1031,7 +1093,7 @@ const sigJournalTorn: BuiltinTemplate = {
         x: pageX + 28,
         y: bandY,
         width: pageW - 56,
-        height: 144,
+        height: 136,
         fill: band,
       }),
       quote,
@@ -1052,10 +1114,10 @@ const sigJournalTorn: BuiltinTemplate = {
           color: MUTE,
           fontFamily: FONT_KAI,
           fontSize: 26,
-          lineHeight: 1.55,
+          lineHeight: 1.5,
         },
       ),
-      56,
+      44,
     );
     const close = placeTextBelow(
       evening,
@@ -1066,23 +1128,78 @@ const sigJournalTorn: BuiltinTemplate = {
         fontFamily: FONT_SANS,
         fontSize: 22,
       }),
+      24,
+    );
+    const tomorrow = placeTextBelow(
+      close,
+      makeRoleText(frameId, 'body', '明日便签  ·  把唯一重点写在桌上', colX, 0, XHS_SIG_RAMP, {
+        name: '明便签',
+        align: 'center',
+        color: accent,
+        fontFamily: FONT_KAI,
+        fontSize: 24,
+      }),
       32,
     );
-    nodes.push(evening, close);
+    nodes.push(evening, close, tomorrow);
 
-    const moodY = pageY + pageH - 148;
+    const senses = [
+      { k: '见', v: '窗边的光', d: '偏暖' },
+      { k: '听', v: '楼下风声', d: '很轻' },
+      { k: '感', v: '肩膀松了', d: '放松' },
+    ];
+    const pageBottom = pageY + pageH;
+    const senseTop = textBottom(tomorrow) + 28;
+    const moodH = 108;
+    const moodY = pageBottom - 28 - moodH;
+    const senseH = Math.max(140, moodY - senseTop - 20);
+    const senseW = (pageW - 128 - 24) / 3;
+    senses.forEach((s, i) => {
+      const x = pageX + 64 + i * (senseW + 12);
+      nodes.push(
+        makeShape(frameId, 'roundRect', {
+          x,
+          y: senseTop,
+          width: senseW,
+          height: senseH,
+          fill: 'rgba(138,107,90,0.08)',
+          stroke: 'rgba(138,107,90,0.18)',
+          strokeWidth: 1,
+          cornerRadius: 12,
+          name: `感底${i + 1}`,
+          locked: true,
+        }),
+        makeRoleText(frameId, 'meta', s.k, x + senseW / 2, senseTop + senseH * 0.26, XHS_SIG_RAMP, {
+          name: `感标${i + 1}`,
+          align: 'center',
+          color: accent,
+          fontFamily: FONT_META,
+          fontSize: 18,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'body', s.v, x + senseW / 2, senseTop + senseH * 0.5, XHS_SIG_RAMP, {
+          name: `感值${i + 1}`,
+          align: 'center',
+          color: INK,
+          fontFamily: FONT_KAI,
+          fontSize: 26,
+        }),
+        makeRoleText(frameId, 'caption', s.d, x + senseW / 2, senseTop + senseH * 0.74, XHS_SIG_RAMP, {
+          name: `感注${i + 1}`,
+          align: 'center',
+          color: MUTE,
+          fontFamily: FONT_SANS,
+          fontSize: 18,
+        }),
+      );
+    });
+
     nodes.push(
-      makeLine(frameId, W / 2 - 40, textBottom(close) + 28, 80, 0, {
-        stroke: 'rgba(138,107,90,0.35)',
-        strokeWidth: 1,
-        name: '尾线',
-        locked: true,
-      }),
       makeShape(frameId, 'roundRect', {
         x: pageX + 64,
         y: moodY,
         width: pageW - 128,
-        height: 108,
+        height: moodH,
         fill: 'rgba(138,107,90,0.1)',
         cornerRadius: 12,
         name: '情绪底',
@@ -1108,12 +1225,12 @@ const sigJournalTorn: BuiltinTemplate = {
   },
 };
 
-/* 8 — steps: circle rhythm + publishable cooking three-step */
+/* 8 — steps: circle rhythm + cooking three-step + 备料 strip */
 const sigJournalSteps: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-steps',
     '三步法 · 家常菜',
-    '步骤卡 + 编号节奏（少贴纸）',
+    '步骤卡 + 编号节奏 + 备料条',
     '生活',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -1128,8 +1245,14 @@ const sigJournalSteps: BuiltinTemplate = {
       { n: '02', t: '番茄炒出沙', d: '多炒一会儿出红油，汤底才有味道。' },
       { n: '03', t: '小火慢炖', d: '盖上盖子四十分钟，出锅前加点糖提鲜。' },
     ];
+    const pantry = [
+      { t: '牛腩', d: '500g' },
+      { t: '番茄', d: '3 个' },
+      { t: '葱姜', d: '少许' },
+      { t: '料酒', d: '2 勺' },
+    ];
 
-    const kicker = makeRoleText(frameId, 'meta', '家常  ·  三步就够', W / 2, 108, XHS_SIG_RAMP, {
+    const kicker = makeRoleText(frameId, 'meta', '家常  ·  三步就够', W / 2, 96, XHS_SIG_RAMP, {
       name: '标签',
       align: 'center',
       color: accent,
@@ -1143,10 +1266,10 @@ const sigJournalSteps: BuiltinTemplate = {
         align: 'center',
         color: INK,
         fontFamily: FONT_HEI,
-        fontSize: 52,
+        fontSize: 50,
         bold: true,
       }),
-      24,
+      22,
     );
     const sub = placeTextBelow(
       title,
@@ -1157,7 +1280,7 @@ const sigJournalSteps: BuiltinTemplate = {
         fontFamily: FONT_KAI,
         fontSize: 24,
       }),
-      24,
+      22,
     );
 
     const nodes: SceneNode[] = [
@@ -1190,22 +1313,21 @@ const sigJournalSteps: BuiltinTemplate = {
       sub,
     ];
 
-    const listTop = textBottom(sub) + 48;
-    const footerY = H - 120;
-    const step = (footerY - listTop - 40) / steps.length;
+    const listTop = textBottom(sub) + 36;
+    const stepGap = 118;
     steps.forEach((s, i) => {
-      const yy = listTop + i * step;
+      const yy = listTop + i * stepGap;
       nodes.push(
         makeShape(frameId, 'ellipse', {
           x: 120,
           y: yy,
-          width: 80,
-          height: 80,
+          width: 76,
+          height: 76,
           fill: accent,
           name: `序号${i + 1}`,
           locked: true,
         }),
-        makeRoleText(frameId, 'meta', s.n, 160, yy + 40, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'meta', s.n, 158, yy + 38, XHS_SIG_RAMP, {
           name: `属性${i + 1}`,
           align: 'center',
           color: PAPER,
@@ -1213,24 +1335,24 @@ const sigJournalSteps: BuiltinTemplate = {
           fontSize: 22,
           bold: true,
         }),
-        makeRoleText(frameId, 'display', s.t, 232, yy + 12, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'display', s.t, 228, yy + 10, XHS_SIG_RAMP, {
           name: `条目${i + 1}`,
           color: INK,
           fontFamily: FONT_HEI,
-          fontSize: 36,
+          fontSize: 34,
           bold: true,
         }),
-        makeRoleText(frameId, 'body', s.d, 232, yy + 78, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'body', s.d, 228, yy + 68, XHS_SIG_RAMP, {
           name: `说明${i + 1}`,
           color: MUTE,
           fontFamily: FONT_SANS,
-          fontSize: 26,
-          lineHeight: 1.45,
+          fontSize: 24,
+          lineHeight: 1.4,
         }),
       );
       if (i < steps.length - 1) {
         nodes.push(
-          makeLine(frameId, 158, yy + 100, 0, step - 120, {
+          makeLine(frameId, 156, yy + 90, 0, stepGap - 104, {
             stroke: 'rgba(168,107,74,0.28)',
             strokeWidth: 2,
             name: `连线${i + 1}`,
@@ -1240,15 +1362,129 @@ const sigJournalSteps: BuiltinTemplate = {
       }
     });
 
+    const tips = [
+      { t: '火候', d: '焯水后换清水再炖，汤更清。' },
+      { t: '收汁', d: '最后十分钟开盖，汤更浓。' },
+    ];
+    const footerY = H - 88;
+    const pantryY = listTop + steps.length * stepGap + 16;
+    const available = footerY - 40 - pantryY;
+    const pantryH = Math.round(available * 0.38);
+    const tipH = Math.round(available * 0.34);
+    const metaH = available - pantryH - tipH - 32;
+    const tipY = pantryY + pantryH + 16;
+    const metaY = tipY + tipH + 16;
+    const pantryLabel = makeRoleText(frameId, 'meta', '今日备料', 120, pantryY + 36, XHS_SIG_RAMP, {
+      name: '备料标',
+      color: accent,
+      fontFamily: FONT_META,
+      fontSize: 18,
+      bold: true,
+    });
     nodes.push(
-      makeRoleText(frameId, 'caption', '出锅前尝一口盐，不够再补', W / 2, footerY + 16, XHS_SIG_RAMP, {
+      makeShape(frameId, 'roundRect', {
+        x: 100,
+        y: pantryY,
+        width: W - 200,
+        height: pantryH,
+        fill: 'rgba(168,107,74,0.08)',
+        stroke: 'rgba(168,107,74,0.16)',
+        strokeWidth: 1,
+        cornerRadius: 16,
+        name: '备料底',
+        locked: true,
+      }),
+      pantryLabel,
+    );
+    const chipW = (W - 280) / pantry.length;
+    pantry.forEach((p, i) => {
+      const x = 140 + i * chipW;
+      nodes.push(
+        makeRoleText(frameId, 'body', p.t, x + chipW / 2, pantryY + pantryH * 0.48, XHS_SIG_RAMP, {
+          name: `料${i + 1}`,
+          align: 'center',
+          color: INK,
+          fontFamily: FONT_HEI,
+          fontSize: 26,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'caption', p.d, x + chipW / 2, pantryY + pantryH * 0.72, XHS_SIG_RAMP, {
+          name: `量${i + 1}`,
+          align: 'center',
+          color: MUTE,
+          fontFamily: FONT_SANS,
+          fontSize: 18,
+        }),
+      );
+    });
+
+    const tipW = (W - 220 - 16) / 2;
+    tips.forEach((tip, i) => {
+      const x = 100 + i * (tipW + 16);
+      nodes.push(
+        makeShape(frameId, 'roundRect', {
+          x,
+          y: tipY,
+          width: tipW,
+          height: tipH,
+          fill: 'rgba(168,107,74,0.06)',
+          stroke: 'rgba(168,107,74,0.14)',
+          strokeWidth: 1,
+          cornerRadius: 14,
+          name: `贴士底${i + 1}`,
+          locked: true,
+        }),
+        makeRoleText(frameId, 'meta', tip.t, x + 28, tipY + tipH * 0.32, XHS_SIG_RAMP, {
+          name: `贴士标${i + 1}`,
+          color: accent,
+          fontFamily: FONT_META,
+          fontSize: 16,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'caption', tip.d, x + 28, tipY + tipH * 0.62, XHS_SIG_RAMP, {
+          name: `贴士${i + 1}`,
+          color: MUTE,
+          fontFamily: FONT_SANS,
+          fontSize: 20,
+        }),
+      );
+    });
+
+    nodes.push(
+      makeShape(frameId, 'roundRect', {
+        x: 100,
+        y: metaY,
+        width: W - 200,
+        height: metaH,
+        fill: 'rgba(168,107,74,0.1)',
+        cornerRadius: 12,
+        name: '餐次底',
+        locked: true,
+      }),
+      makeRoleText(
+        frameId,
+        'body',
+        '约 2 人份  ·  准备 15 分  ·  炖 40 分',
+        W / 2,
+        metaY + metaH * 0.5,
+        XHS_SIG_RAMP,
+        {
+          name: '餐次',
+          align: 'center',
+          color: INK,
+          fontFamily: FONT_HEI,
+          fontSize: 24,
+          bold: true,
+        },
+      ),
+      makeRoleText(frameId, 'caption', '出锅前尝一口盐，不够再补', W / 2, footerY, XHS_SIG_RAMP, {
         name: '页脚',
         align: 'center',
         color: MUTE,
         fontFamily: FONT_SANS,
         fontSize: 18,
       }),
-      await placeSticker(frameId, assets, 'paperclip', W - 190, 96, {
+      await placeSticker(frameId, assets, 'paperclip', W - 190, 88, {
         width: 48,
         deg: 18,
         locked: true,
