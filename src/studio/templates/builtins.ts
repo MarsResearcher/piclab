@@ -1051,43 +1051,44 @@ const wechatHeadlineBlocks: BuiltinTemplate = {
       fill: accent,
       name: '金线',
     });
-    // 衬底大字：马善政单字，低饱和金，左场中上
-    const big = makeRoleText(frameId, 'script', '读', Math.round(W * 0.2), H * 0.42, RAMP_WECHAT, {
-      color: 'rgba(201,162,39,0.42)',
+    // Quiet watermark — present but not competing with the title stack
+    const big = makeRoleText(frameId, 'script', '读', Math.round(W * 0.2), H * 0.48, RAMP_WECHAT, {
+      color: 'rgba(201,162,39,0.22)',
       align: 'center',
-      fontSize: 168,
+      fontSize: 148,
       fontFamily: FONT_KAI,
     });
-    // right field: left-aligned on one axis
-    const col = makeRoleText(
-      frameId,
-      'meta',
-      '栏目 · 深度',
-      Math.round(W * 0.48),
-      H * 0.28,
-      RAMP_WECHAT,
-      { color: accent, fontFamily: FONT_META, bold: true, fontSize: 26 },
-    );
+    const colX = Math.round(W * 0.48);
+    const col = makeRoleText(frameId, 'meta', '栏目 · 深度', colX, Math.round(H * 0.3), RAMP_WECHAT, {
+      color: accent,
+      fontFamily: FONT_META,
+      bold: true,
+      fontSize: 24,
+    });
     const title = makeRoleText(
       frameId,
       'display',
       '一屏讲清一件事',
-      Math.round(W * 0.48),
-      H * 0.48,
+      colX,
+      Math.round(H * 0.46),
       RAMP_WECHAT,
-      { color: ink, fontSize: 64, fontFamily: FONT_HEI, bold: true },
+      { color: ink, fontSize: 60, fontFamily: FONT_HEI, bold: true },
     );
-    const foot = makeRoleText(
-      frameId,
-      'caption',
-      '阅读原文  ·  收藏本篇',
-      Math.round(W * 0.48),
-      H * 0.68,
-      RAMP_WECHAT,
-      { color: 'rgba(255,248,236,0.65)', fontFamily: FONT_FANG, fontSize: 24 },
-    );
+    const rule = makeVeil(frameId, {
+      x: colX,
+      y: Math.round(H * 0.58),
+      width: 72,
+      height: 3,
+      fill: accent,
+      name: '金短线',
+    });
+    const foot = makeRoleText(frameId, 'caption', '本周精选', colX, Math.round(H * 0.68), RAMP_WECHAT, {
+      color: 'rgba(255,248,236,0.62)',
+      fontFamily: FONT_FANG,
+      fontSize: 22,
+    });
 
-    return finish(doc, frame, [left, bar, big, col, title, foot]);
+    return finish(doc, frame, [left, bar, big, col, title, rule, foot]);
   },
 };
 

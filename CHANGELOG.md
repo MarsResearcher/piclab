@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.29] — 2026-12-04
+
+### Changed
+
+- Studio chrome: quieter Affinity/Figma-like rhythm — unified chips, icon buttons, floating bars; quieter Home washes and props empty state
+- Spacing / radius / type tokens; sticker strip off light-theme fallbacks; selected states use surface fill instead of solid accent
+- Non-scenic card layouts (tips / FAQ / checklist / compare / stats) rewritten as editorial columns — drop pill stacks and nested card chrome
+- Journal paper-shell tips and emergency list, plus WeChat色块 headline, tightened for hierarchy
+- Preview thumb cache bumped to `v40`
+
 ## [0.1.28] — 2026-12-04
 
 ### Changed

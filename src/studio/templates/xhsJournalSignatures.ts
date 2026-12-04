@@ -28,7 +28,6 @@ import {
 import {
   makeJournalShell,
   makeOffsetShadowCard,
-  makeWindowChrome,
 } from './xhsAtmosphere';
 import { placeSticker } from './stickerAssets';
 
@@ -302,37 +301,27 @@ const sigJournalEmergency: BuiltinTemplate = {
           radius: 12,
         },
       }),
-      makeShape(frameId, 'roundRect', {
-        x: pad + 48,
-        y: pad + 56,
-        width: 120,
-        height: 40,
-        fill: accent,
-        cornerRadius: 6,
-        name: '标签',
-      }),
-      makeRoleText(frameId, 'meta', '速存', pad + 108, pad + 76, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '速存 · 应急备忘', pad + 48, pad + 72, XHS_SIG_RAMP, {
         name: '属性',
-        align: 'center',
-        color: PAPER,
+        color: accent,
         fontFamily: FONT_META,
         fontSize: 18,
         bold: true,
       }),
-      makeRoleText(frameId, 'display', '突然生病\n该怎么办', pad + 48, pad + 200, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '突然生病\n该怎么办', pad + 48, pad + 170, XHS_SIG_RAMP, {
         name: '标题',
         color: INK,
         fontFamily: FONT_HEI,
-        fontSize: 64,
+        fontSize: 56,
         bold: true,
-        lineHeight: 1.2,
+        lineHeight: 1.18,
       }),
       makeRoleText(
         frameId,
         'caption',
-        '给身边人的应急备忘 · 收藏备用',
+        '给身边人的短清单',
         pad + 48,
-        pad + 360,
+        pad + 320,
         XHS_SIG_RAMP,
         {
           name: '副标',
@@ -343,11 +332,11 @@ const sigJournalEmergency: BuiltinTemplate = {
       ),
       makeVeil(frameId, {
         x: pad + 48,
-        y: pad + 430,
-        width: W - pad * 2 - 96,
+        y: pad + 380,
+        width: 3,
         height: 520,
-        fill: '#F7F1E8',
-        name: '信息卡',
+        fill: accent,
+        name: '左轨',
       }),
     ];
     const tips = [
@@ -357,18 +346,16 @@ const sigJournalEmergency: BuiltinTemplate = {
       '必要时及时就医，不要硬撑',
     ];
     tips.forEach((t, i) => {
-      const yy = pad + 480 + i * 100;
+      const yy = pad + 420 + i * 110;
       nodes.push(
-        makeShape(frameId, 'ellipse', {
-          x: pad + 80,
-          y: yy + 8,
-          width: 12,
-          height: 12,
-          fill: accent,
-          name: `点${i + 1}`,
-          locked: true,
+        makeRoleText(frameId, 'meta', String(i + 1).padStart(2, '0'), pad + 72, yy, XHS_SIG_RAMP, {
+          name: `序号${i + 1}`,
+          color: accent,
+          fontFamily: FONT_META,
+          fontSize: 18,
+          bold: true,
         }),
-        makeRoleText(frameId, 'body', t, pad + 116, yy, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'body', t, pad + 130, yy, XHS_SIG_RAMP, {
           name: `条目${i + 1}`,
           color: INK,
           fontFamily: FONT_SANS,
@@ -494,8 +481,8 @@ const sigJournalTime: BuiltinTemplate = {
 const sigJournalWindow: BuiltinTemplate = {
   ...journalMeta(
     'sig-journal-window',
-    '浏览器窗 · 干货',
-    '伪窗口纸壳 + 编号要点',
+    '纸壳要点 · 干货',
+    '薄纸壳 + 编号要点，一页一个重点',
     '知识',
   ),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -517,23 +504,34 @@ const sigJournalWindow: BuiltinTemplate = {
     ];
     const nodes: SceneNode[] = [
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: field, name: '底场' }),
-      ...makeWindowChrome(frameId, {
+      makeShape(frameId, 'roundRect', {
         x: wx,
         y: wy,
         width: ww,
         height: wh,
         fill: PAPER,
-        barFill: '#E8F0EB',
-        stroke: 'rgba(28,25,22,0.16)',
+        stroke: 'rgba(28,25,22,0.12)',
+        strokeWidth: 1.5,
+        cornerRadius: 14,
+        name: '纸壳',
+        locked: true,
       }),
-      makeRoleText(frameId, 'display', '干货排版四招', wx + 48, wy + 100, XHS_SIG_RAMP, {
+      makeVeil(frameId, {
+        x: wx + 40,
+        y: wy + 36,
+        width: 48,
+        height: 4,
+        fill: accent,
+        name: '眉线',
+      }),
+      makeRoleText(frameId, 'display', '干货排版四招', wx + 40, wy + 88, XHS_SIG_RAMP, {
         name: '标题',
         color: INK,
         fontFamily: FONT_HEI,
         fontSize: 44,
         bold: true,
       }),
-      makeRoleText(frameId, 'meta', 'clearer notes', wx + 48, wy + 156, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '一页一个重点', wx + 40, wy + 148, XHS_SIG_RAMP, {
         name: '副标',
         color: MUTE,
         fontFamily: FONT_META,
@@ -541,34 +539,24 @@ const sigJournalWindow: BuiltinTemplate = {
       }),
     ];
     tips.forEach((item, i) => {
-      const yy = wy + 220 + i * 180;
+      const yy = wy + 210 + i * 168;
+      const lead = i === 0;
       nodes.push(
-        makeShape(frameId, 'roundRect', {
-          x: wx + 48,
-          y: yy,
-          width: 48,
-          height: 48,
-          fill: i % 2 === 0 ? accent : '#6A8F7C',
-          cornerRadius: 10,
-          name: `序号${i + 1}`,
-          locked: true,
-        }),
-        makeRoleText(frameId, 'meta', String(i + 1), wx + 72, yy + 24, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'meta', String(i + 1).padStart(2, '0'), wx + 40, yy, XHS_SIG_RAMP, {
           name: `属性${i + 1}`,
-          align: 'center',
-          color: PAPER,
-          fontFamily: FONT_HEI,
-          fontSize: 22,
+          color: lead ? accent : MUTE,
+          fontFamily: FONT_META,
+          fontSize: 20,
           bold: true,
         }),
-        makeRoleText(frameId, 'body', item.t, wx + 120, yy + 4, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'body', item.t, wx + 110, yy - 4, XHS_SIG_RAMP, {
           name: `条目${i + 1}`,
           color: INK,
           fontFamily: FONT_SANS,
-          fontSize: 30,
+          fontSize: lead ? 32 : 28,
           bold: true,
         }),
-        makeRoleText(frameId, 'caption', item.d, wx + 120, yy + 52, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'caption', item.d, wx + 110, yy + 48, XHS_SIG_RAMP, {
           name: `说明${i + 1}`,
           color: MUTE,
           fontFamily: FONT_SANS,
