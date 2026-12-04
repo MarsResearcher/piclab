@@ -502,7 +502,8 @@ const sigGridFitness: BuiltinTemplate = {
       );
     });
     nodes.push(
-      makeRoleText(frameId, 'meta', '合计  ·  跑量 28 km  ·  力量 1 次', pad, H - 56, XHS_SIG_RAMP, {
+      // 6 km + 8×400 (3.2 km) + 14 km ≈ 23 km; strength day is separate.
+      makeRoleText(frameId, 'meta', '合计  ·  跑量 23 km  ·  力量 1 次', pad, H - 56, XHS_SIG_RAMP, {
         name: '刊脚',
         color: 'rgba(242,240,234,0.52)',
         fontFamily: FONT_META,
