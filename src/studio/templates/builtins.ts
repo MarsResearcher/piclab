@@ -40,7 +40,6 @@ import {
   FONT_MONO,
   FONT_SONG,
   FONT_XING,
-  FONT_YUAN,
 } from './templatePalettes';
 import {
   XHS_CARD_TYPES,
@@ -661,31 +660,44 @@ const adPriceSplit: BuiltinTemplate = {
       fill: cream,
       name: '价区',
     });
-    const title = makeRoleText(frameId, 'display', '双人餐', M, Math.round(H * 0.62), RAMP_SQUARE, {
+    const title = makeRoleText(frameId, 'display', '周末双人餐', M, Math.round(H * 0.64), RAMP_SQUARE, {
       color: ink,
-      fontSize: 60,
+      fontSize: 56,
       fontFamily: FONT_HEI,
       bold: true,
     });
+    const support = makeRoleText(
+      frameId,
+      'fang',
+      '时令轻食  ·  含两杯软饮',
+      M,
+      Math.round(H * 0.72),
+      RAMP_SQUARE,
+      {
+        color: 'rgba(20,17,14,0.55)',
+        fontFamily: FONT_FANG,
+        fontSize: 24,
+      },
+    );
     // CTA 按钮是唯一强调动作（深褐钮 + 米色字）
     const cta = makeShape(frameId, 'roundRect', {
       x: M,
-      y: Math.round(H * 0.78),
-      width: 264,
-      height: 72,
+      y: Math.round(H * 0.82),
+      width: 248,
+      height: 64,
       fill: ink,
-      cornerRadius: 8,
+      cornerRadius: 6,
       name: '按钮',
     });
-    const ctaT = makeRoleText(frameId, 'meta', '立即预订', M + 132, Math.round(H * 0.78) + 40, RAMP_SQUARE, {
+    const ctaT = makeRoleText(frameId, 'meta', '立即预订', M + 124, Math.round(H * 0.82) + 32, RAMP_SQUARE, {
       color: cream,
       align: 'center',
       fontFamily: FONT_META,
       bold: true,
-      fontSize: 22,
+      fontSize: 20,
     });
 
-    return finish(doc, frame, [photoBand, eyebrow, num, unit, panel, title, cta, ctaT]);
+    return finish(doc, frame, [photoBand, eyebrow, num, unit, panel, title, support, cta, ctaT]);
   },
 };
 
@@ -869,7 +881,7 @@ const socialAnnounce: BuiltinTemplate = {
     const W = 1080;
     const H = 1080;
     const bone = '#FFF8F0';
-    const coral = '#E85D4C';
+    const coral = '#C45C45';
     const photo = await loadTemplateAsset('still');
     const { doc, frameId } = emptyDoc('活动角饰', 'social');
     const frame = makeFrame(frameId, W, H, '方图', '#120E0C');
@@ -884,7 +896,7 @@ const socialAnnounce: BuiltinTemplate = {
       y: 0,
       width: Math.round(W * 0.62),
       height: H,
-      fill: 'rgba(8,6,4,0.62)',
+      fill: 'linear-gradient(90deg, rgba(8,6,4,0.72) 0%, rgba(8,6,4,0.35) 78%, rgba(8,6,4,0) 100%)',
       name: '左罩',
     });
 
@@ -1173,17 +1185,17 @@ const wechatSubSquare: BuiltinTemplate = {
  * ═══════════════════════════════════════════════════════════ */
 const XHS_CARD_THEME: Partial<Record<XhsCardTypeId, Partial<XhsTheme>>> = {
   cover: { skin: 'bigType', palette: 'night', bg: 'solid', typeScale: 'lg' },
-  body: { skin: 'classic', palette: 'peach', bg: 'solid', typeScale: 'md' },
-  plain: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'md' },
+  body: { skin: 'classic', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
+  plain: { skin: 'memoPaper', palette: 'inkMinimal', bg: 'rules', typeScale: 'md' },
   summary: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
   tips: { skin: 'bento', palette: 'forest', bg: 'solid', typeScale: 'md' },
   compare: { skin: 'magazine', palette: 'inkMinimal', bg: 'solid', typeScale: 'md' },
   steps: { skin: 'classic', palette: 'clay', bg: 'solid', typeScale: 'md' },
   stats: { skin: 'bento', palette: 'mistBlue', bg: 'gradient', typeScale: 'md' },
-  faq: { skin: 'grid', palette: 'lavender', bg: 'solid', typeScale: 'md' },
+  faq: { skin: 'grid', palette: 'forest', bg: 'solid', typeScale: 'md' },
   checklist: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'md' },
   quote: { skin: 'magazine', palette: 'night', bg: 'solid', typeScale: 'lg' },
-  ending: { skin: 'classic', palette: 'peach', bg: 'dots', typeScale: 'md' },
+  ending: { skin: 'classic', palette: 'clay', bg: 'solid', typeScale: 'md' },
 };
 
 function shelfTag(shelf: 'cover' | 'inner' | 'ending'): string {
@@ -1242,45 +1254,52 @@ const xhsProductSquare: BuiltinTemplate = {
       name: '产品',
       locked: true,
     });
+    const topVeil = makeVeil(frameId, {
+      x: 0,
+      y: 0,
+      width: W,
+      height: 220,
+      fill: 'linear-gradient(180deg, rgba(12,11,10,0.35) 0%, rgba(12,11,10,0) 100%)',
+      name: '顶晕',
+    });
     const tag = makeShape(frameId, 'roundRect', {
       x: 48,
       y: 48,
-      width: 200,
-      height: 64,
+      width: 128,
+      height: 48,
       fill: ink,
-      cornerRadius: 8,
+      cornerRadius: 6,
       name: '标签',
     });
-    const tagT = makeRoleText(frameId, 'meta', 'NEW', 148, 80, RAMP_SQUARE, {
+    const tagT = makeRoleText(frameId, 'meta', 'NEW', 112, 72, RAMP_SQUARE, {
       color: bone,
       align: 'center',
-      fontSize: 26,
+      fontSize: 20,
       fontFamily: FONT_LATIN_SANS,
       bold: true,
     });
-    // slim bottom title bar instead of 220px dock
     const bar = makeVeil(frameId, {
       x: 0,
-      y: H - 130,
+      y: H - 160,
       width: W,
-      height: 130,
-      fill: 'rgba(12,11,10,0.88)',
+      height: 160,
+      fill: 'linear-gradient(180deg, rgba(12,11,10,0) 0%, rgba(12,11,10,0.88) 45%, rgba(12,11,10,0.94) 100%)',
       name: '底栏',
     });
-    const title = makeRoleText(frameId, 'display', '值得入手', 56, H - 74, RAMP_SQUARE, {
+    const title = makeRoleText(frameId, 'display', '值得入手', 56, H - 78, RAMP_SQUARE, {
       color: bone,
-      fontSize: 52,
-      fontFamily: FONT_YUAN,
+      fontSize: 48,
+      fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(frameId, 'caption', '本周好物 · 实测推荐', W - 56, H - 74, RAMP_SQUARE, {
-      color: 'rgba(255,248,236,0.6)',
+    const sub = makeRoleText(frameId, 'caption', '本周好物 · 实测', W - 56, H - 78, RAMP_SQUARE, {
+      color: 'rgba(255,248,236,0.55)',
       align: 'right',
-      fontFamily: FONT_FANG,
-      fontSize: 20,
+      fontFamily: FONT_META,
+      fontSize: 18,
     });
 
-    return finish(doc, frame, [bg, tag, tagT, bar, title, sub]);
+    return finish(doc, frame, [bg, topVeil, tag, tagT, bar, title, sub]);
   },
 };
 

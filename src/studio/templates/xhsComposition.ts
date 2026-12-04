@@ -373,7 +373,7 @@ export function makeNewBadge(
     y,
     width: 88,
     height: 40,
-    fill: '#6D28D9',
+    fill: '#1A1510',
     label: 'NEW',
     labelColor: '#FFF8EC',
     ramp,
@@ -467,28 +467,36 @@ export function makePriceModule(
       width: opts.width,
       height: opts.height,
       fill: opts.surface,
-      radius: 20,
+      radius: 12,
       name: '\u4ef7\u7b7e\u5361',
     }),
-    makeRoleText(parentId, 'display', opts.price, opts.x + opts.width / 2, opts.y + 70, XHS_SIG_RAMP, {
+    makeRoleText(parentId, 'display', opts.price, opts.x + opts.width / 2, opts.y + 88, XHS_SIG_RAMP, {
       name: '\u6807\u9898',
       align: 'center',
       color: opts.accent,
       fontFamily: FONT_HEI,
-      fontSize: 72,
+      fontSize: 68,
       bold: true,
     }),
+    makeLine(parentId, opts.x + 48, opts.y + 140, opts.width - 96, 0, {
+      stroke: 'rgba(12,11,10,0.12)',
+      strokeWidth: 1,
+      name: '\u4ef7\u7b7e\u7ebf',
+      locked: true,
+    }),
   ];
+  const rowStart = opts.y + 190;
+  const rowGap = Math.max(56, Math.floor((opts.height - 220) / Math.max(1, opts.rows.length)));
   opts.rows.forEach((row, i) => {
-    const yy = opts.y + 140 + i * 56;
+    const yy = rowStart + i * rowGap;
     nodes.push(
-      makeRoleText(parentId, 'body', row.label, opts.x + 36, yy, XHS_SIG_RAMP, {
+      makeRoleText(parentId, 'body', row.label, opts.x + 48, yy, XHS_SIG_RAMP, {
         name: `\u6761\u76ee${i + 1}`,
         color: opts.ink,
         fontFamily: FONT_SANS,
         fontSize: 26,
       }),
-      makeRoleText(parentId, 'body', row.price, opts.x + opts.width - 36, yy, XHS_SIG_RAMP, {
+      makeRoleText(parentId, 'body', row.price, opts.x + opts.width - 48, yy, XHS_SIG_RAMP, {
         name: `\u4ef7\u683c${i + 1}`,
         align: 'right',
         color: opts.accent,

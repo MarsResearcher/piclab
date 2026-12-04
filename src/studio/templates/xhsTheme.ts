@@ -103,11 +103,11 @@ export const XHS_PALETTES: XhsPaletteTokens[] = [
   {
     id: 'peach',
     label: '\u6e29\u6da6\u6843\u7c89',
-    bg: '#FFF4EF',
-    surface: '#FFE4D8',
-    ink: '#2A1812',
-    muted: '#A07868',
-    accent: '#D96B5C',
+    bg: '#F7F0EB',
+    surface: '#EFE2D8',
+    ink: '#241814',
+    muted: '#8A7268',
+    accent: '#B86A58',
   },
   {
     id: 'mistBlue',

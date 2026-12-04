@@ -149,31 +149,19 @@ export function buildXhsCardNodes(
           opacity: 0.03,
         }),
       );
-      push(
-        ...makePillBadge(frameId, {
-          x: m,
-          y: Math.round(XHS_H * 0.2),
-          width: 128,
-          height: 44,
-          fill: pal.accent,
-          label: 'HOT',
-          labelColor: pal.bg,
-          ramp,
-        }),
-      );
       const eyebrow = makeRoleText(
         frameId,
         'meta',
         'SAVE THIS  \u00b7  NOTE',
         m,
-        Math.round(XHS_H * 0.28),
+        Math.round(XHS_H * 0.22),
         ramp,
         {
           name: XHS_NAME.meta,
           color: pal.accent,
           bold: true,
           fontFamily: FONT_META,
-          fontSize: 20,
+          fontSize: 18,
         },
       );
       const isBig = theme.skin === 'bigType';
@@ -965,7 +953,7 @@ export const XHS_SUITE_PRESETS: {
     name: '\u653b\u7565\u6210\u5957',
     description: '\u5c01\u9762\u2192\u603b\u7ed3\u2192\u6b65\u9aa4\u2192\u7ed3\u5c3e',
     cardTypes: ['cover', 'summary', 'steps', 'ending'],
-    theme: { skin: 'classic', palette: 'peach', bg: 'solid', typeScale: 'md' },
+    theme: { skin: 'classic', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
   },
   {
     id: 'checklist',

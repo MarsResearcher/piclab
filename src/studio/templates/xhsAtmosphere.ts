@@ -102,7 +102,7 @@ export function makeOffsetShadowCard(
       y: opts.y + off,
       width: opts.width,
       height: opts.height,
-      fill: opts.shadow ?? '#E85D7A',
+      fill: opts.shadow ?? 'rgba(28,25,22,0.12)',
       cornerRadius: radius,
       name: '\u7eb8\u58f3\u9634\u5f71',
       locked: true,
@@ -113,8 +113,8 @@ export function makeOffsetShadowCard(
       width: opts.width,
       height: opts.height,
       fill: opts.fill ?? '#FFFCF7',
-      stroke: opts.stroke ?? '#1A1510',
-      strokeWidth: opts.strokeWidth ?? 4,
+      stroke: opts.stroke ?? 'rgba(26,21,16,0.14)',
+      strokeWidth: opts.strokeWidth ?? 1.5,
       cornerRadius: radius,
       name: '\u7eb8\u58f3',
       locked: true,
@@ -278,8 +278,8 @@ export function makeWindowChrome(
 ): SceneNode[] {
   const barH = opts.barH ?? 48;
   const fill = opts.fill ?? '#FFFCF7';
-  const barFill = opts.barFill ?? '#FFF3D6';
-  const stroke = opts.stroke ?? '#1A1510';
+  const barFill = opts.barFill ?? '#E8F0EB';
+  const stroke = opts.stroke ?? 'rgba(26,21,16,0.18)';
   const dots = ['#FF5F57', '#FEBC2E', '#28C840'];
   const nodes: SceneNode[] = [
     makeShape(parentId, 'roundRect', {
@@ -289,7 +289,7 @@ export function makeWindowChrome(
       height: opts.height,
       fill,
       stroke,
-      strokeWidth: 4,
+      strokeWidth: 1.5,
       cornerRadius: 16,
       name: '\u7eb8\u58f3',
       locked: true,
