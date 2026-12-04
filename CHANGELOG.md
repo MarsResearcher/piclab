@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.33] — 2026-12-04
+
+### Changed
+
+- Slice 4: deep redesign WeChat 头条摄影 / 色块编辑 (full-bleed + left type field; asymmetric color blocks) + craft raise 次条数字钩子
+- Engine: `makeImageInRect` / `makeCoverImage` bake focused cover crops to box-sized assets — no mask-box overshoot; training-week list uses natural gutter again
+- Suites 攻略/清单: magazine + larger type scale so shared card craft reads in shelf thumbs
+- Preview cache `v44`
+
 ## [0.1.32] — 2026-12-04
 
 ### Changed

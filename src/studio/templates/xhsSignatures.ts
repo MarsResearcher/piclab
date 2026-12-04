@@ -409,9 +409,9 @@ const sigGridFitness: BuiltinTemplate = {
     const detail = await loadTemplateAsset('lift');
     const pad = 48;
     const heroH = 640;
-    // Square mask box; landscape cover can overshoot until mask clips — keep list clear of that edge.
-    const thumb = 160;
-    const listX = 300;
+    // Box-sized cover crop (no overshoot) — natural gutter between thumb and day column.
+    const thumb = 168;
+    const listX = pad + thumb + 36;
     const nodes: SceneNode[] = [
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: ink, name: '底场' }),
       makeImageInRect(frameId, assets, hero, 0, 0, W, heroH, {
@@ -767,7 +767,7 @@ const sigTravelListicle: BuiltinTemplate = {
       { place: '海岸浪线', hook: '夏' },
     ];
     const pad = 40;
-    // Keep header clear of cover-crop overflow from grid images (oy bias paints above cell).
+    // Header band above the 2×2 grid (cover crops are box-sized; no overshoot).
     const gridY = 304;
     const gridH = H - gridY - 44;
     const gap = 10;
@@ -784,7 +784,6 @@ const sigTravelListicle: BuiltinTemplate = {
         radius: 6,
       }),
     ];
-    // Paint header + captions after photos so cover overflow cannot bury type.
     nodes.push(
       makeRoleText(frameId, 'meta', '四季路线  ·  四站', pad, 168, XHS_SIG_RAMP, {
         name: '刊头',

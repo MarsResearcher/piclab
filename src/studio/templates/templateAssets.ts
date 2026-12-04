@@ -118,6 +118,43 @@ export function listTemplateAssetIds(): TemplateAssetId[] {
   return STOCK_CATALOG.map((s) => s.id);
 }
 
+/**
+ * Bake a focused cover crop into an ImageData whose size equals the target box.
+ * Node geometry then matches the visible rect (no overshoot past the mask box).
+ */
+function coverCropToBox(
+  image: ImageData,
+  boxW: number,
+  boxH: number,
+  focusX = 0.5,
+  focusY = 0.5,
+): ImageData {
+  const bw = Math.max(1, Math.round(boxW));
+  const bh = Math.max(1, Math.round(boxH));
+  const scale = Math.max(bw / image.width, bh / image.height);
+  const sw = image.width * scale;
+  const sh = image.height * scale;
+  const fx = Math.min(1, Math.max(0, focusX));
+  const fy = Math.min(1, Math.max(0, focusY));
+  const ox = Math.max(0, sw - bw) * fx;
+  const oy = Math.max(0, sh - bh) * fy;
+
+  const canvas = document.createElement('canvas');
+  canvas.width = bw;
+  canvas.height = bh;
+  const ctx = canvas.getContext('2d', { willReadFrequently: true })!;
+  ctx.imageSmoothingEnabled = true;
+  ctx.imageSmoothingQuality = 'high';
+
+  // Draw via temporary canvas so we can scale ImageData reliably.
+  const src = document.createElement('canvas');
+  src.width = image.width;
+  src.height = image.height;
+  src.getContext('2d')!.putImageData(image, 0, 0);
+  ctx.drawImage(src, -ox, -oy, sw, sh);
+  return ctx.getImageData(0, 0, bw, bh);
+}
+
 /** Full-bleed cover into frame. */
 export function makeCoverImage(
   parentId: string,
@@ -158,16 +195,10 @@ export function makeImageInRect(
     focusY?: number;
   },
 ): ImageNode {
-  const scale = Math.max(boxW / image.width, boxH / image.height);
-  const w = Math.round(image.width * scale);
-  const h = Math.round(image.height * scale);
-  const fx = opts?.focusX ?? 0.5;
-  const fy = opts?.focusY ?? 0.5;
-  const maxOx = Math.max(0, w - boxW);
-  const maxOy = Math.max(0, h - boxH);
-  const ox = maxOx * Math.min(1, Math.max(0, fx));
-  const oy = maxOy * Math.min(1, Math.max(0, fy));
-  const asset = assets.putImageData(image);
+  const bw = Math.max(1, Math.round(boxW));
+  const bh = Math.max(1, Math.round(boxH));
+  const cropped = coverCropToBox(image, bw, bh, opts?.focusX ?? 0.5, opts?.focusY ?? 0.5);
+  const asset = assets.putImageData(cropped);
   return {
     id: createId('image'),
     name: opts?.name ?? '配图',
@@ -176,10 +207,10 @@ export function makeImageInRect(
     locked: opts?.locked ?? false,
     opacity: opts?.opacity ?? 1,
     parentId,
-    transform: identityTransform(x - ox, y - oy),
+    transform: identityTransform(x, y),
     assetId: asset.id,
-    width: w,
-    height: h,
+    width: bw,
+    height: bh,
     ...(opts?.mask && opts.mask !== 'none' ? { mask: opts.mask } : {}),
     ...(opts?.maskRadius != null ? { maskRadius: opts.maskRadius } : {}),
   };

@@ -1064,14 +1064,14 @@ export const XHS_SUITE_PRESETS: {
     name: '\u653b\u7565\u6210\u5957',
     description: '\u5c01\u9762\u2192\u603b\u7ed3\u2192\u6b65\u9aa4\u2192\u7ed3\u5c3e',
     cardTypes: ['cover', 'summary', 'steps', 'ending'],
-    theme: { skin: 'classic', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
+    theme: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'lg' },
   },
   {
     id: 'checklist',
     name: '\u6e05\u5355\u6210\u5957',
     description: '\u5c01\u9762\u2192\u6e05\u5355\u2192\u8d34\u58eb\u2192\u7ed3\u5c3e',
     cardTypes: ['cover', 'checklist', 'tips', 'ending'],
-    theme: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'md' },
+    theme: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'lg' },
   },
   {
     id: 'quoteNight',
