@@ -118,12 +118,19 @@ export function makeCoverImage(
   image: ImageData,
   frameW: number,
   frameH: number,
-  opts?: { name?: string; opacity?: number; locked?: boolean },
+  opts?: {
+    name?: string;
+    opacity?: number;
+    locked?: boolean;
+    /** 0–1 focal point for cover crop (0.5 = center). */
+    focusX?: number;
+    focusY?: number;
+  },
 ): ImageNode {
   return makeImageInRect(parentId, assets, image, 0, 0, frameW, frameH, opts);
 }
 
-/** Place image in a specific rect with cover crop centered in that rect. */
+/** Place image in a specific rect with cover crop; optional focus biases the crop. */
 export function makeImageInRect(
   parentId: string,
   assets: AssetStore,
@@ -138,11 +145,21 @@ export function makeImageInRect(
     maskRadius?: number;
     opacity?: number;
     locked?: boolean;
+    /** 0–1 focal X inside the source (0 left → 1 right). Default 0.5. */
+    focusX?: number;
+    /** 0–1 focal Y inside the source (0 top → 1 bottom). Default 0.5. */
+    focusY?: number;
   },
 ): ImageNode {
   const scale = Math.max(boxW / image.width, boxH / image.height);
   const w = Math.round(image.width * scale);
   const h = Math.round(image.height * scale);
+  const fx = opts?.focusX ?? 0.5;
+  const fy = opts?.focusY ?? 0.5;
+  const maxOx = Math.max(0, w - boxW);
+  const maxOy = Math.max(0, h - boxH);
+  const ox = maxOx * Math.min(1, Math.max(0, fx));
+  const oy = maxOy * Math.min(1, Math.max(0, fy));
   const asset = assets.putImageData(image);
   return {
     id: createId('image'),
@@ -152,7 +169,7 @@ export function makeImageInRect(
     locked: opts?.locked ?? false,
     opacity: opts?.opacity ?? 1,
     parentId,
-    transform: identityTransform(x + (boxW - w) / 2, y + (boxH - h) / 2),
+    transform: identityTransform(x - ox, y - oy),
     assetId: asset.id,
     width: w,
     height: h,

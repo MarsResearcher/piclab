@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.27] — 2026-12-04
+
+### Changed
+
+- Scenic / travel built-ins re-shot and re-laid: landscape stock swapped for typography-ready 3:4 portraits (calm sky, sand, water, cloud bands; recognizable place or subject)
+- Distinct recipes per scenic family — aerial ocean (sand-band type), ridge silhouette (sky Hei), Wanaka dusk quote, alpine cloud-sea checklist, four-stop seasonal map — no repeated “Latin + outlined Chinese on desert” stack
+- Cover crop helper gains `focusX` / `focusY` so title zones can bias the photo without rasterizing type
+- Preview thumb cache bumped to `v38`; CREDITS updated for replaced Unsplash scenic assets
+
 ## [0.1.26] — 2026-12-04
 
 ### Changed

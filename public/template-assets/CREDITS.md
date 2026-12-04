@@ -14,12 +14,12 @@ Photographers retain copyright; attribution appreciated (listed below).
 | File | Id | Category | CDN photo id | Photographer |
 |------|-----|----------|--------------|--------------|
 | hills.jpg | `hills` | landscape | `1501785888041-af3ef285b470` | Luca Bravo |
-| alpine.jpg | `alpine` | landscape | `1464822759023-fed622ff2c3b` | Kalen Emsley |
-| forest.jpg | `forest` | landscape | `1441974231531-c6227db76b6e` | Casey Horner |
-| ocean.jpg | `ocean` | landscape | `1507525428034-b723cf961d3e` | Sean Oulashin |
-| desert.jpg | `desert` | landscape | `1509316785289-025f5b846b35` | Neom |
-| mist.jpg | `mist` | landscape | `1470071459604-3b5ec3a7fe05` | v2osk |
-| snow.jpg | `snow` | landscape | `1483921020237-2ff51e8e4b22` | Aaron Burden |
+| alpine.jpg | `alpine` | landscape | `1506905925346-21bda4d32df4` | John Towner |
+| forest.jpg | `forest` | landscape | `1523712999610-f77fbcfc3843` | Johannes Plenio |
+| ocean.jpg | `ocean` | landscape | `1505142468610-359e7d316be0` | Ishan @seefromthesky |
+| desert.jpg | `desert` | landscape | `1682687220742-aba13b6e50ba` | NEOM |
+| mist.jpg | `mist` | landscape | `1494500764479-0c8f2919a3d8` | Ken Cheung |
+| snow.jpg | `snow` | landscape | `1458668383970-8ddd3927deed` | Karolis |
 | city.jpg | `city` | architecture | `1519501025264-65ba15a82390` | Pedro Lastra |
 | architecture.jpg | `architecture` | architecture | `1487958449943-2429e8be8625` | Lance Anderson |
 | concrete.jpg | `concrete` | architecture | `1497366216548-37526070297c` | Nastuh Abootalebi |
@@ -36,6 +36,8 @@ Photographers retain copyright; attribution appreciated (listed below).
 | stone.jpg | `stone` | texture | `1550684848-fac1c5b4e853` | Pawel Czerwinski |
 | product.jpg | `product` | product | `1505740420928-5e560c06d30e` | C D-X |
 
-Fetched: 2026-08-02 · default width ≈ 2000px · count=22
+Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=22
 
-Note: `hills.jpg` is a 2160×3240 portrait crop for vertical poster covers (same Unsplash photo).
+**Scenic curation notes (v0.1.27):** landscape slots were re-chosen for typography — calm sky / sand / water / cloud bands, recognizable place or subject, 3:4 portrait crops with a reserved title zone. `hills.jpg` remains Luca Bravo’s Braies portrait crop for vertical poster covers.
+
+Regenerate via: `node scripts/fetch-template-assets.mjs`
