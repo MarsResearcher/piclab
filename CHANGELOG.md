@@ -5,6 +5,14 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.36] — 2026-12-04
+
+### Changed
+
+- Journal / notebook family craft-raise: distinct recipes (diary / day timeline / stacked stickies / café paper tips / spring list / spiral wishlist / emergency memo / cooking steps / memo habits)
+- Drop product self-copy (`手账壳可换·内容可改`, `PicLab·本地手账`); fill 3:4 lower halves; measured type stacks via `placeTextBelow`
+- Preview cache `v47`
+
 ## [0.1.35] — 2026-12-04
 
 ### Fixed

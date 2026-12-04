@@ -873,7 +873,7 @@ const sigTravelListicle: BuiltinTemplate = {
 
 /* 11 — memo habits: no fake UI emoji bar, soft highlight */
 const sigMemoUiHabits: BuiltinTemplate = {
-  ...sigMeta('sig-memo-ui-habits', '记事本 · 习惯', '点阵纸 + 编号清单', 'knowledge'),
+  ...sigMeta('sig-memo-ui-habits', '记事本 · 习惯', '点阵纸 + 编号清单 + 周打卡', 'knowledge'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
@@ -892,7 +892,7 @@ const sigMemoUiHabits: BuiltinTemplate = {
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: 'rgba(250,247,240,0.9)', name: '底场' }),
     ];
     for (let x = 64; x < W - 40; x += 72) {
-      for (let y = 220; y < H - 100; y += 72) {
+      for (let y = 200; y < H - 280; y += 72) {
         nodes.push(
           makeShape(frameId, 'ellipse', {
             x: x - 1.5,
@@ -907,42 +907,46 @@ const sigMemoUiHabits: BuiltinTemplate = {
       }
     }
     const habits = [
-      '早起后先喝水',
-      '单词卡每日 20 个',
-      '晚间数字排毒',
-      '周末复盘一次',
-      '跟人讲一遍',
-      '睡前写三行总结',
+      { t: '早起后先喝水', d: '起床第一杯，温的就好' },
+      { t: '单词卡每日 20 个', d: '通勤路上翻完一叠' },
+      { t: '晚间数字排毒', d: '九点后把手机留在客厅' },
+      { t: '周末复盘一次', d: '三行：做成 / 卡壳 / 下周' },
+      { t: '跟人讲一遍', d: '讲清楚才算真学会' },
+      { t: '睡前写三行总结', d: '别写长，写完就关灯' },
     ];
     nodes.push(
-      makeRoleText(frameId, 'display', '六大学习习惯', 64, 88, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '六大学习习惯', 64, 80, XHS_SIG_RAMP, {
         name: '标题',
         color: ink,
-        fontFamily: FONT_SONG,
+        fontFamily: FONT_HEI,
         fontSize: 48,
+        bold: true,
       }),
-      makeRoleText(frameId, 'caption', '记事本  ·  养成即可', 64, 148, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'caption', '开学季  ·  每天可执行', 64, 140, XHS_SIG_RAMP, {
         name: '副标',
-        color: 'rgba(26,21,16,0.42)',
+        color: 'rgba(26,21,16,0.45)',
         fontFamily: FONT_META,
         fontSize: 18,
       }),
-      makeLine(frameId, 64, 188, 120, 0, {
+      makeLine(frameId, 64, 178, 120, 0, {
         stroke: ink,
         strokeWidth: 2,
         name: '标题线',
         locked: true,
       }),
     );
+    const listTop = 210;
+    const weekY = H - 220;
+    const habitStep = (weekY - 40 - listTop) / habits.length;
     habits.forEach((h, i) => {
-      const yy = 236 + i * 156;
+      const yy = listTop + i * habitStep;
       if (i % 2 === 0) {
         nodes.push(
           makeVeil(frameId, {
-            x: 56,
+            x: 48,
             y: yy - 28,
-            width: W - 112,
-            height: 84,
+            width: W - 96,
+            height: Math.min(120, habitStep - 16),
             fill: hi,
             name: `高亮${i + 1}`,
           }),
@@ -951,18 +955,73 @@ const sigMemoUiHabits: BuiltinTemplate = {
       nodes.push(
         ...makeNumberBadge(frameId, {
           x: 72,
-          y: yy - 8,
+          y: yy - 4,
           size: 44,
           fill: ink,
           ink: paper,
           num: String(i + 1),
           ramp: XHS_SIG_RAMP,
         }),
-        makeRoleText(frameId, 'body', h, 140, yy + 14, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'body', h.t, 140, yy + 6, XHS_SIG_RAMP, {
           name: `条目${i + 1}`,
           color: ink,
-          fontFamily: FONT_SANS,
+          fontFamily: FONT_HEI,
           fontSize: 30,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'caption', h.d, 140, yy + 52, XHS_SIG_RAMP, {
+          name: `说明${i + 1}`,
+          color: 'rgba(26,21,16,0.48)',
+          fontFamily: FONT_SANS,
+          fontSize: 20,
+        }),
+      );
+    });
+
+    const days = ['一', '二', '三', '四', '五', '六', '日'];
+    nodes.push(
+      makeLine(frameId, 64, weekY - 24, W - 128, 0, {
+        stroke: 'rgba(26,21,16,0.12)',
+        strokeWidth: 1,
+        name: '周分隔',
+        locked: true,
+      }),
+      makeRoleText(frameId, 'meta', '本周打卡', 64, weekY + 8, XHS_SIG_RAMP, {
+        name: '周标',
+        color: 'rgba(26,21,16,0.5)',
+        fontFamily: FONT_META,
+        fontSize: 16,
+      }),
+    );
+    days.forEach((d, i) => {
+      const x = 64 + i * 140;
+      nodes.push(
+        makeShape(frameId, 'roundRect', {
+          x,
+          y: weekY + 48,
+          width: 112,
+          height: 88,
+          fill: i < 3 ? 'rgba(26,21,16,0.08)' : 'rgba(26,21,16,0.03)',
+          stroke: 'rgba(26,21,16,0.16)',
+          strokeWidth: 1,
+          cornerRadius: 10,
+          name: `日格${i + 1}`,
+          locked: true,
+        }),
+        makeRoleText(frameId, 'meta', d, x + 56, weekY + 78, XHS_SIG_RAMP, {
+          name: `曜日${i + 1}`,
+          align: 'center',
+          color: ink,
+          fontFamily: FONT_META,
+          fontSize: 18,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'caption', i < 3 ? '✓' : '·', x + 56, weekY + 112, XHS_SIG_RAMP, {
+          name: `勾${i + 1}`,
+          align: 'center',
+          color: i < 3 ? ink : 'rgba(26,21,16,0.28)',
+          fontFamily: FONT_SANS,
+          fontSize: 18,
         }),
       );
     });
