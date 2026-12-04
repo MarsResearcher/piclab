@@ -1,5 +1,4 @@
 import { Minus, Plus, Scan } from 'lucide-react';
-import { POWERED_BY } from '../../appMeta';
 
 type Props = {
   scale: number;
@@ -54,9 +53,8 @@ export function StudioCanvasChrome({
           <Scan size={14} />
         </button>
       </div>
-      <div className="canvas-brand-meta">
+      <div className="canvas-brand-meta" title={`PicLab Studio v${appVersion}`}>
         <span>v{appVersion}</span>
-        <span>Powered by {POWERED_BY}</span>
       </div>
     </div>
   );

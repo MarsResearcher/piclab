@@ -60,12 +60,12 @@ type CategoryChip = 'all' | SceneId | 'blank';
 
 const CATEGORY_CHIPS: { id: CategoryChip; label: string }[] = [
   { id: 'all', label: '全部' },
-  { id: 'poster', label: '海报' },
-  { id: 'card', label: '名片' },
-  { id: 'ad', label: '广告' },
-  { id: 'social', label: '社交' },
-  { id: 'wechatCover', label: '公众号' },
   { id: 'xhsNote', label: '小红书' },
+  { id: 'wechatCover', label: '公众号' },
+  { id: 'poster', label: '海报' },
+  { id: 'social', label: '社交' },
+  { id: 'ad', label: '广告' },
+  { id: 'card', label: '名片' },
   { id: 'tianzige', label: '练习纸' },
   { id: 'blank', label: '空白起点' },
 ];
@@ -243,9 +243,11 @@ function SceneCardGrid({
             ) : (
               <span className="template-thumb placeholder">{s.label.slice(0, 1)}</span>
             )}
-            <span className="template-label">{s.label}</span>
-            {size && <span className="template-size muted">{size}</span>}
-            <span className="template-desc muted">{s.description}</span>
+            <span className="template-card-body">
+              <span className="template-label">{s.label}</span>
+              {size && <span className="template-size muted">{size}</span>}
+              <span className="template-desc muted">{s.description}</span>
+            </span>
           </button>
         );
       })}
@@ -259,6 +261,8 @@ export function TemplateSections({
   onDeleteUserTemplate,
   hideSectionChrome,
   nameFilter = '',
+  focusCategory,
+  focusNonce = 0,
 }: {
   onPick: (pick: TemplatePick) => void;
   userTemplates: UserTemplateMeta[];
@@ -266,6 +270,9 @@ export function TemplateSections({
   /** When embedded in hub tab, skip outer section title. */
   hideSectionChrome?: boolean;
   nameFilter?: string;
+  /** Parent can nudge the library onto a beachhead category. */
+  focusCategory?: CategoryChip;
+  focusNonce?: number;
 }) {
   const builtins = listBuiltinTemplates();
   const all = listScenes().filter((s) => s.id !== 'retouch');
@@ -283,6 +290,14 @@ export function TemplateSections({
   const [category, setCategory] = useState<CategoryChip>('all');
   const [styleTag, setStyleTag] = useState<string | null>(null);
   const [xhsCatTag, setXhsCatTag] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!focusCategory || focusNonce <= 0) return;
+    setLibraryTab('builtin');
+    setCategory(focusCategory);
+    setStyleTag(focusCategory === 'xhsNote' ? '签名' : null);
+    setXhsCatTag(null);
+  }, [focusCategory, focusNonce]);
 
   useEffect(() => {
     let cancelled = false;
@@ -382,6 +397,19 @@ export function TemplateSections({
     category === 'wechatCover' ||
     category === 'xhsNote';
 
+  const featuredXhs = useMemo(() => {
+    if (category !== 'all' || libraryTab !== 'builtin' || q || styleTag) return [];
+    return builtins
+      .filter((t) => t.sceneId === 'xhsNote' && t.tags?.includes('签名'))
+      .slice(0, 8);
+  }, [builtins, category, libraryTab, q, styleTag]);
+
+  const gridBuiltins = useMemo(() => {
+    if (featuredXhs.length === 0) return filteredBuiltins;
+    const featuredIds = new Set(featuredXhs.map((t) => t.id));
+    return filteredBuiltins.filter((t) => !featuredIds.has(t.id));
+  }, [filteredBuiltins, featuredXhs]);
+
   const openBuiltin = (t: BuiltinTemplate) => {
     setPreview({
       pick: { layer: 'builtin', templateId: t.id },
@@ -391,10 +419,32 @@ export function TemplateSections({
     });
   };
 
+  const renderBuiltinCard = (t: BuiltinTemplate) => {
+    const thumb = builtinThumbs[t.id];
+    return (
+      <button
+        key={t.id}
+        type="button"
+        className={`template-card has-thumb ${thumb ? '' : 'is-loading-thumb'} ${t.sceneId === 'xhsNote' ? 'is-xhs' : ''}`}
+        onClick={() => openBuiltin(t)}
+      >
+        {thumb ? (
+          <img className="template-thumb" src={thumb} alt="" loading="lazy" />
+        ) : (
+          <span className="template-thumb placeholder">…</span>
+        )}
+        <span className="template-card-body">
+          <span className="template-label">{t.name}</span>
+          <span className="template-desc muted">{t.description}</span>
+        </span>
+      </button>
+    );
+  };
+
   return (
     <>
       <section
-        className={`lite-section lite-section-last ${hideSectionChrome ? 'is-hub-embed' : ''} ${category === 'xhsNote' ? 'is-xhs-specialty' : ''}`}
+        className={`lite-section lite-section-last ${hideSectionChrome ? 'is-hub-embed' : ''} ${category === 'xhsNote' ? 'is-xhs-shelf' : ''}`}
       >
         {!hideSectionChrome && (
           <div className="lite-section-head">
@@ -436,7 +486,7 @@ export function TemplateSections({
                 <button
                   key={c.id}
                   type="button"
-                  className={`template-chip ${category === c.id ? 'active' : ''}`}
+                  className={`template-chip ${category === c.id ? 'active' : ''} ${c.id === 'xhsNote' ? 'is-beachhead' : ''}`}
                   onClick={() => {
                     setCategory(c.id);
                     setStyleTag(null);
@@ -505,6 +555,12 @@ export function TemplateSections({
 
             {showBuiltinGrid && category === 'xhsNote' && (
               <div className="lite-xhs-hub-cta">
+                <div className="lite-xhs-hub-copy">
+                  <strong>小红书物料专场</strong>
+                  <p className="hint">
+                    封面 / 成套笔记 / 手账壳 — 点开预览，换图改字即可发
+                  </p>
+                </div>
                 <button
                   type="button"
                   className="btn primary"
@@ -518,50 +574,69 @@ export function TemplateSections({
                 >
                   空白开写 · 封面
                 </button>
-                <p className="hint">
-                  物料专场 — 视觉签名为主货架；文字干货/成套仍可用；空白开写走封面卡片工厂
-                </p>
+              </div>
+            )}
+
+            {featuredXhs.length > 0 && (
+              <div className="lite-featured-shelf">
+                <div className="lite-section-head hub-block-head">
+                  <h4 className="hub-block-title">小红书精选</h4>
+                  <button
+                    type="button"
+                    className="hub-inline-link"
+                    onClick={() => {
+                      setCategory('xhsNote');
+                      setStyleTag('签名');
+                      setXhsCatTag(null);
+                    }}
+                  >
+                    查看全部 →
+                  </button>
+                </div>
+                <p className="hint">视觉签名 — 预览后改字换图，最快一页成稿</p>
+                <div className="template-grid is-featured">{featuredXhs.map(renderBuiltinCard)}</div>
               </div>
             )}
 
             {showBuiltinGrid && (
               <>
-                <p className="hint">
-                  {category === 'xhsNote'
-                    ? '视觉签名 / 文字干货 / 成套 — 点开预览再用；签名以换图改字为主'
-                    : '签名版式 — 配图场 + 字体对撞，点开预览再用'}
-                </p>
-                <div className="template-grid">
-                  {filteredBuiltins.map((t) => {
-                    const thumb = builtinThumbs[t.id];
-                    return (
-                      <button
-                        key={t.id}
-                        type="button"
-                        className={`template-card has-thumb ${thumb ? '' : 'is-loading-thumb'}`}
-                        onClick={() => openBuiltin(t)}
-                      >
-                        {thumb ? (
-                          <img className="template-thumb" src={thumb} alt="" loading="lazy" />
-                        ) : (
-                          <span className="template-thumb placeholder">…</span>
-                        )}
-                        <span className="template-label">{t.name}</span>
-                        <span className="template-desc muted">{t.description}</span>
-                      </button>
-                    );
-                  })}
+                <div className="lite-section-head hub-block-head">
+                  <h4 className="hub-block-title">
+                    {category === 'xhsNote'
+                      ? '全部小红书模板'
+                      : featuredXhs.length > 0
+                        ? '更多签名版式'
+                        : '签名版式'}
+                  </h4>
+                  <span className="lite-section-tag">
+                    {gridBuiltins.length > 0 ? `${gridBuiltins.length} 个` : '点开预览再用'}
+                  </span>
                 </div>
-                {filteredBuiltins.length === 0 && (
-                  <p className="hint lite-empty">此分类下暂无模板</p>
+                <div className="template-grid">{gridBuiltins.map(renderBuiltinCard)}</div>
+                {gridBuiltins.length === 0 && featuredXhs.length === 0 && (
+                  <div className="lite-empty lite-empty-rich">
+                    <p className="lite-empty-title">此分类下暂无模板</p>
+                    <p className="hint">换个品类，或从「小红书」货架开始</p>
+                    <button
+                      type="button"
+                      className="btn primary"
+                      onClick={() => {
+                        setCategory('xhsNote');
+                        setStyleTag(null);
+                        setXhsCatTag(null);
+                      }}
+                    >
+                      去小红书专场
+                    </button>
+                  </div>
                 )}
               </>
             )}
 
             {showPrint && (
-              <div className="template-library-block">
+              <div className="template-library-block is-secondary-block">
                 <h4 className="template-library-subtitle">练习纸</h4>
-                <p className="hint">A4 田字格 / 拼音格 / 书法格</p>
+                <p className="hint">A4 田字格 / 拼音格 / 书法格 — 打印向，不抢主路径</p>
                 <SceneCardGrid
                   scenes={printPacks}
                   thumbs={sceneThumbs}
@@ -591,9 +666,14 @@ export function TemplateSections({
           <>
             <p className="hint">编辑器顶栏「另存为模板」沉淀到本机</p>
             {filteredUserTemplates.length === 0 ? (
-              <p className="hint lite-empty">
-                {q ? '无匹配模板' : '还没有自建模板 — 做好一版后另存即可复用'}
-              </p>
+              <div className="lite-empty lite-empty-rich">
+                <p className="lite-empty-title">{q ? '无匹配模板' : '还没有自建模板'}</p>
+                <p className="hint">
+                  {q
+                    ? '试试别的关键词，或切回「自带模板」'
+                    : '在编辑器顶栏「另存为模板」，沉淀到本机即可复用'}
+                </p>
+              </div>
             ) : (
               <div className="template-grid">
                 {filteredUserTemplates.map((t) => (
@@ -617,11 +697,13 @@ export function TemplateSections({
                           {displayProjectTitle(t.name, t.sceneId).slice(0, 1)}
                         </span>
                       )}
-                      <span className="template-label">
-                        {displayProjectTitle(t.name, t.sceneId)}
-                      </span>
-                      <span className="template-desc muted">
-                        {sceneLabel(t.sceneId)} · {formatProjectWhen(t.updatedAt)}
+                      <span className="template-card-body">
+                        <span className="template-label">
+                          {displayProjectTitle(t.name, t.sceneId)}
+                        </span>
+                        <span className="template-desc muted">
+                          {sceneLabel(t.sceneId)} · {formatProjectWhen(t.updatedAt)}
+                        </span>
                       </span>
                     </button>
                     {onDeleteUserTemplate && (
@@ -883,6 +965,10 @@ export function LiteHome({ onPick, onOpenProject, onContinue, recentLimit = 8 }:
   const [activeFolderId, setActiveFolderId] = useState<string | null>(null);
   const [starredOnly, setStarredOnly] = useState(false);
   const [search, setSearch] = useState('');
+  const [templateFocus, setTemplateFocus] = useState<{
+    category: CategoryChip;
+    nonce: number;
+  }>({ category: 'xhsNote', nonce: 0 });
   const { handlePick, gridModal } = useGridAwarePick(onPick);
 
   const refresh = async () => {
@@ -980,10 +1066,27 @@ export function LiteHome({ onPick, onOpenProject, onContinue, recentLimit = 8 }:
   return (
     <div className="lite-home">
       <div className="lite-home-inner">
-        <header className="lite-home-header glass">
+        <header className="lite-home-header">
           <div className="lite-home-brand">
-            <h1 className="lite-home-title">PicLab Studio</h1>
-            <p className="lite-home-tagline">离线优先 · 模板 · 项目 · 图库一体</p>
+            <div className="lite-home-mark" aria-hidden>
+              <svg viewBox="0 0 32 32" className="lite-home-mark-svg">
+                <rect width="32" height="32" rx="8" fill="currentColor" opacity="0.12" />
+                <path
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="square"
+                  d="M9 13V9h4M19 9h4v4M23 19v4h-4M13 23H9v-4"
+                />
+                <rect x="14" y="14" width="4" height="4" rx="0.6" fill="currentColor" />
+              </svg>
+            </div>
+            <div className="lite-home-brand-text">
+              <h1 className="lite-home-title">PicLab Studio</h1>
+              <p className="lite-home-tagline">
+                给小红书创作者的离线排版工作台——模板可拆、项目在本机
+              </p>
+            </div>
           </div>
           <div className="lite-home-actions">
             <a
@@ -1012,7 +1115,31 @@ export function LiteHome({ onPick, onOpenProject, onContinue, recentLimit = 8 }:
           </div>
         </header>
 
-        <div className="hub-toolbar glass">
+        {hubTab === 'templates' &&
+          projects.length === 0 &&
+          !search.trim() &&
+          templateFocus.nonce === 0 && (
+          <div className="lite-beachhead-strip">
+            <div className="lite-beachhead-copy">
+              <span className="lite-beachhead-kicker">核心路径</span>
+              <p>选小红书模板 → 预览 → 使用此模板 → 改字换图 → 导出 PNG</p>
+            </div>
+            <button
+              type="button"
+              className="btn primary lite-beachhead-cta"
+              onClick={() =>
+                setTemplateFocus((prev) => ({
+                  category: 'xhsNote',
+                  nonce: prev.nonce + 1,
+                }))
+              }
+            >
+              打开小红书货架
+            </button>
+          </div>
+        )}
+
+        <div className="hub-toolbar">
           <label className="hub-search">
             <span className="hub-search-icon" aria-hidden>
               ⌕
@@ -1250,6 +1377,8 @@ export function LiteHome({ onPick, onOpenProject, onContinue, recentLimit = 8 }:
           <TemplateSections
             hideSectionChrome
             nameFilter={search}
+            focusCategory={templateFocus.category}
+            focusNonce={templateFocus.nonce}
             onPick={handlePick}
             userTemplates={userTemplates}
             onDeleteUserTemplate={(id) => {

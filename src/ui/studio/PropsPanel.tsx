@@ -148,14 +148,28 @@ export function PropsPanel({
   if (!node || !draft) {
     return (
       <section className="props-panel props-empty">
-        <p className="props-empty-title">未选中对象</p>
-        <p className="hint">点选画布元素，或在左侧图层列表中选择。</p>
-        <ul className="props-empty-list">
-          <li>形状 / 图片从左侧插入</li>
-          <li>角点缩放 · 下方旋转柄</li>
-          <li>双击画布添加文字</li>
-          <li>空格 + 拖拽平移画布</li>
-        </ul>
+        <div className="props-empty-hero">
+          <p className="props-empty-title">画布就绪</p>
+          <p className="hint">点选元素编辑属性，或从左侧工具栏插入内容。</p>
+        </div>
+        <div className="props-empty-hints">
+          <div className="props-empty-hint">
+            <span className="props-empty-hint-key">插入</span>
+            <span>左侧工具栏 · 形状 / 图片 / 文字</span>
+          </div>
+          <div className="props-empty-hint">
+            <span className="props-empty-hint-key">变换</span>
+            <span>角点缩放 · 旋转柄</span>
+          </div>
+          <div className="props-empty-hint">
+            <span className="props-empty-hint-key">文字</span>
+            <span>双击画布快速添加</span>
+          </div>
+          <div className="props-empty-hint">
+            <span className="props-empty-hint-key">平移</span>
+            <span>空格 + 拖拽</span>
+          </div>
+        </div>
       </section>
     );
   }

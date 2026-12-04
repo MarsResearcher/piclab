@@ -5,6 +5,19 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.25] — 2026-12-04
+
+### Changed
+
+- Lite Home leads with the Xiaohongshu beachhead: product one-liner, featured shelf, category order, and a clearer browse → preview → use path
+- Unified Studio chrome on graphite + teal — removed the cream/pink “specialty” theme flip on Xiaohongshu home and editor so the UI no longer looks like two products
+- Template cards, preview modal, hub chrome, and props empty state tightened for hierarchy, spacing, and loading/empty polish
+- Pages meta: title/description + Open Graph / Twitter card tags and `og-banner.png` for intentional social/tab previews
+
+### Removed
+
+- Canvas footer “Powered by” credit line (version badge kept)
+
 ## [0.1.24] — 2026-08-03
 
 ### Fixed
