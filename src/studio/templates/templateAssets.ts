@@ -65,6 +65,7 @@ const FALLBACK_COLORS: Record<string, [string, string]> = {
   paper: ['#e8e2d4', '#b8a890'],
   stone: ['#505458', '#a8acb0'],
   product: ['#f0f0f0', '#303038'],
+  gadget: ['#e8e4dc', '#303038'],
   bakery: ['#c4a060', '#f0e8d8'],
   drink: ['#1a2818', '#c8a060'],
   noodles: ['#3a3020', '#e0a060'],

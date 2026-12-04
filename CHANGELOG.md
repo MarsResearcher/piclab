@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.32] — 2026-12-04
+
+### Changed
+
+- Slice 3 craft: remaining L1 recipe-right cases — steps / checklist / quote denser editorial; scenic ocean / ridge / vlog / travel checklist / journal-steps Chinese mastheads (type only, no scenic photo swaps)
+- Side-wing L2 Chinese-first: poster 旷野/展讯, ad 材质角饰, social 开放日, card 肖像/朱印, WeChat 次条数字钩子 — design-tool tone for XHS beachhead
+- Product「值得入手」gets exclusive `gadget.jpg` (instant camera); headphones stay on 耳机价签 only
+- Training-week lift thumb no longer overlaps day labels (clear list column)
+- Preview cache `v43`
+
 ## [0.1.31] — 2026-12-04
 
 ### Changed

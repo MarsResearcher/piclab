@@ -205,6 +205,14 @@ export const STOCK = [
     credit: 'C D-X',
   },
   {
+    id: 'gadget',
+    file: 'gadget.jpg',
+    photo: '1526170375885-4d8ecf77b99f',
+    category: 'product',
+    name: '即时相机',
+    credit: 'Enes',
+  },
+  {
     id: 'bakery',
     file: 'bakery.jpg',
     photo: '1549931319-a545dcf3bc73',

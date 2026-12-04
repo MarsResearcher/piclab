@@ -796,7 +796,7 @@ const sigJournalSteps: BuiltinTemplate = {
           radius: 16,
         },
       }),
-      makeRoleText(frameId, 'meta', 'METHOD  ·  3 STEPS', W / 2, 140, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '方法  ·  三步', W / 2, 140, XHS_SIG_RAMP, {
         name: '标签',
         align: 'center',
         color: accent,

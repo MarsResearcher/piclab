@@ -559,32 +559,43 @@ export function buildXhsCardNodes(
     }
 
     case 'steps': {
-      const title = makeRoleText(frameId, 'display', '\u4e09\u6b65\u8d70\u901a', m, Math.round(XHS_H * 0.12), ramp, {
+      const title = makeRoleText(frameId, 'display', '\u4e09\u6b65\u8d70\u901a', m, Math.round(XHS_H * 0.1), ramp, {
         name: XHS_NAME.title,
         color: pal.ink,
         fontFamily: xhsTitleFont(theme.skin),
         fontSize: titleSize(theme, 0.72),
         bold: true,
       });
-      push(title);
-      // Vertical timeline rail
       push(
+        title,
+        makeRoleText(frameId, 'caption', '\u7167\u7740\u505a\u5c31\u884c', m, Math.round(XHS_H * 0.18), ramp, {
+          name: XHS_NAME.hint,
+          color: pal.muted,
+          fontFamily: FONT_META,
+          fontSize: 20,
+        }),
+        makeHairline(frameId, {
+          x: m,
+          y: Math.round(XHS_H * 0.24),
+          width: XHS_W - m * 2,
+          stroke: pal.muted,
+        }),
         makeVeil(frameId, {
           x: m + 34,
-          y: Math.round(XHS_H * 0.26),
+          y: Math.round(XHS_H * 0.3),
           width: 4,
-          height: Math.round(XHS_H * 0.52),
+          height: Math.round(XHS_H * 0.5),
           fill: pal.surface,
           name: `${XHS_NAME.accent}Rail`,
         }),
       );
       const steps = [
-        { n: '1', t: '\u51c6\u5907\u6750\u6599', d: '\u6e05\u5355\u3001\u65f6\u95f4\u5757\u3001\u5de5\u5177' },
-        { n: '2', t: '\u6309\u987a\u5e8f\u64cd\u4f5c', d: '\u4e00\u6b65\u4e00\u6b65\uff0c\u4e0d\u8df3\u6b65' },
-        { n: '3', t: '\u68c0\u67e5\u4e0e\u590d\u76d8', d: '\u5f53\u5929\u6536\u5c3e\uff0c\u660e\u5929\u8f7b\u677e' },
+        { n: '01', t: '\u51c6\u5907\u6750\u6599', d: '\u6e05\u5355\u3001\u65f6\u95f4\u5757\u3001\u5de5\u5177' },
+        { n: '02', t: '\u6309\u987a\u5e8f\u64cd\u4f5c', d: '\u4e00\u6b65\u4e00\u6b65\uff0c\u4e0d\u8df3\u6b65' },
+        { n: '03', t: '\u68c0\u67e5\u4e0e\u590d\u76d8', d: '\u5f53\u5929\u6536\u5c3e\uff0c\u660e\u5929\u8f7b\u677e' },
       ];
       steps.forEach((s, i) => {
-        const y = Math.round(XHS_H * 0.28) + i * 220;
+        const y = Math.round(XHS_H * 0.32) + i * 260;
         push(
           ...makeNumberBadge(frameId, {
             x: m + 8,
@@ -603,11 +614,17 @@ export function buildXhsCardNodes(
             fontSize: Math.round(ramp.body * 1.15),
             bold: true,
           }),
-          makeRoleText(frameId, 'caption', s.d, m + 92, y + 64, ramp, {
+          makeRoleText(frameId, 'caption', s.d, m + 92, y + 72, ramp, {
             name: `${XHS_NAME.hint}${i + 1}`,
             color: pal.muted,
             fontFamily: xhsBodyFont(theme.skin),
             fontSize: 24,
+          }),
+          makeHairline(frameId, {
+            x: m + 92,
+            y: y + 160,
+            width: XHS_W - m * 2 - 92,
+            stroke: pal.surface,
           }),
         );
       });
@@ -775,7 +792,7 @@ export function buildXhsCardNodes(
     }
 
     case 'checklist': {
-      const title = makeRoleText(frameId, 'display', '\u51fa\u95e8\u524d\u68c0\u67e5', m, Math.round(XHS_H * 0.12), ramp, {
+      const title = makeRoleText(frameId, 'display', '\u51fa\u95e8\u524d\u68c0\u67e5', m, Math.round(XHS_H * 0.1), ramp, {
         name: XHS_NAME.title,
         color: pal.ink,
         fontFamily: xhsTitleFont(theme.skin),
@@ -784,17 +801,17 @@ export function buildXhsCardNodes(
       });
       push(
         title,
-        makeHairline(frameId, {
-          x: m,
-          y: Math.round(XHS_H * 0.2),
-          width: XHS_W - m * 2,
-          stroke: pal.muted,
-        }),
-        makeRoleText(frameId, 'caption', '\u4eca\u65e5\u5fc5\u505a', m, Math.round(XHS_H * 0.24), ramp, {
+        makeRoleText(frameId, 'caption', '\u4eca\u65e5\u5fc5\u505a  \u00b7  5 \u9879', m, Math.round(XHS_H * 0.18), ramp, {
           name: XHS_NAME.hint,
           color: pal.muted,
           fontFamily: FONT_META,
-          fontSize: 22,
+          fontSize: 20,
+        }),
+        makeHairline(frameId, {
+          x: m,
+          y: Math.round(XHS_H * 0.24),
+          width: XHS_W - m * 2,
+          stroke: pal.muted,
         }),
       );
       const items = [
@@ -805,24 +822,24 @@ export function buildXhsCardNodes(
         '\u660e\u5929\u7b2c\u4e00\u4ef6\u4e8b\u5199\u4e0b',
       ];
       items.forEach((t, i) => {
-        const y = Math.round(XHS_H * 0.32) + i * 130;
+        const y = Math.round(XHS_H * 0.32) + i * 150;
         push(
           makeCheckBox(frameId, {
             x: m,
             y: y,
-            size: 36,
+            size: 40,
             stroke: pal.accent,
           }),
-          makeRoleText(frameId, 'body', t, m + 64, y + 6, ramp, {
+          makeRoleText(frameId, 'body', t, m + 72, y + 8, ramp, {
             name: `${XHS_NAME.item}${i + 1}`,
             color: pal.ink,
             fontFamily: xhsBodyFont(theme.skin),
             fontSize: Math.round(ramp.body * 1.08),
           }),
           makeHairline(frameId, {
-            x: m + 64,
-            y: y + 72,
-            width: XHS_W - m * 2 - 64,
+            x: m + 72,
+            y: y + 88,
+            width: XHS_W - m * 2 - 72,
             stroke: pal.surface,
           }),
         );
@@ -832,27 +849,43 @@ export function buildXhsCardNodes(
     }
 
     case 'quote': {
-      const mark = makeRoleText(frameId, 'display', '\u201c', m, Math.round(XHS_H * 0.26), ramp, {
+      push(
+        makeRoleText(frameId, 'meta', '\u91d1\u53e5  \u00b7  \u7559\u4e00\u53e5', m, Math.round(XHS_H * 0.12), ramp, {
+          name: XHS_NAME.meta,
+          color: pal.accent,
+          fontFamily: FONT_META,
+          fontSize: 18,
+          bold: true,
+        }),
+        makeHairline(frameId, {
+          x: m,
+          y: Math.round(XHS_H * 0.18),
+          width: XHS_W - m * 2,
+          stroke: pal.muted,
+        }),
+      );
+      const mark = makeRoleText(frameId, 'display', '\u201c', m, Math.round(XHS_H * 0.28), ramp, {
         name: `${XHS_NAME.meta}Q`,
         color: pal.accent,
         fontFamily: FONT_SONG,
-        fontSize: 160,
+        fontSize: 140,
         bold: true,
       });
-      mark.opacity = 0.85;
+      mark.opacity = 0.45;
+      mark.locked = true;
       const body = makeRoleText(
         frameId,
         'serifQuote',
         '\u628a\u4e00\u53e5\u60f3\u8bf4\u7684\u8bdd\n\u7559\u5728\u8fd9\u91cc',
         m,
-        Math.round(XHS_H * 0.42),
+        Math.round(XHS_H * 0.44),
         ramp,
         {
           name: XHS_NAME.body,
           color: pal.ink,
           fontFamily: theme.skin === 'memoPaper' ? FONT_KAI : FONT_SONG,
-          fontSize: Math.round(ramp.serifQuote * 1.15),
-          lineHeight: 1.45,
+          fontSize: Math.round(ramp.serifQuote * 1.2),
+          lineHeight: 1.4,
         },
       );
       push(
@@ -861,26 +894,25 @@ export function buildXhsCardNodes(
         makeAccentBar(frameId, {
           x: m,
           y: Math.round(XHS_H * 0.68),
-          width: 80,
-          height: 8,
+          width: 72,
+          height: 6,
           fill: pal.accent,
         }),
-        makeRoleText(frameId, 'caption', '\u2014  \u4eca\u65e5\u7b14\u8bb0', m, Math.round(XHS_H * 0.74), ramp, {
+        makeRoleText(frameId, 'caption', '\u2014  \u4eca\u65e5\u7b14\u8bb0', m, Math.round(XHS_H * 0.76), ramp, {
           name: XHS_NAME.hint,
           color: pal.muted,
           fontFamily: FONT_META,
           fontSize: 22,
         }),
       );
-      // Soft script watermark
       const wm = makeRoleText(frameId, 'script', '\u5ff5', XHS_W - 160, Math.round(XHS_H * 0.55), ramp, {
         name: `${XHS_NAME.meta}Wm`,
         color: pal.accent,
         fontFamily: FONT_XING,
-        fontSize: 180,
+        fontSize: 160,
         align: 'center',
       });
-      wm.opacity = 0.1;
+      wm.opacity = 0.08;
       wm.locked = true;
       push(wm);
       selectId = body.id;

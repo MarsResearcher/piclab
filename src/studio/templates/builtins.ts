@@ -34,9 +34,7 @@ import {
   FONT_HEI,
   FONT_KAI,
   FONT_LATIN_DISPLAY,
-  FONT_LATIN_SERIF,
   FONT_META,
-  FONT_MONO,
   FONT_SONG,
   FONT_XING,
 } from './templatePalettes';
@@ -73,10 +71,9 @@ function finish(doc: StudioDocument, frame: FrameNode, nodes: SceneNode[]): Stud
  * Palette: 青绿山野照片 65% · 深墨绿排版板 25% · 沙金 accent 10%
  *   —— accent 用沙金 #D9A441（低饱和暖色，与照片青绿冷暖对比；
  *       区别于展讯的珊瑚，模板间不雷同）
- * Type: 得意黑 旷野 竖排 176 / Playfair OPEN FIELD 竖排 30 / 小薇 sub 28 /
- *       文楷 诗句 40 / Outfit meta 26 全大写正字距
+ * Type: 宋体竖排「旷野」128 / 黑体刊头 22 / 文楷诗句 36 / meta 副题 28
  * Grid: 左轴 72 · 右轴 1008 · 顶部 6% 刊头 · 中部 62% 照片呼吸
- * Signature: 竖排"旷野"大字 + 中英横竖对位 + 发丝分隔线 + 顶部细体日期
+ * Signature: 竖排「旷野」+ 中文刊头 / 排版板诗句 + 发丝分隔线
  * ═══════════════════════════════════════════════════════════ */
 const posterFieldStack: BuiltinTemplate = {
   id: 'builtin-poster-field',
@@ -122,13 +119,13 @@ const posterFieldStack: BuiltinTemplate = {
     });
 
     // Masthead clears the top ~1/10 safe band.
-    const issue = makeRoleText(frameId, 'meta', 'F I E L D   N O T E S   ·   V O L . 0 8', M, 220, RAMP_POSTER, {
+    const issue = makeRoleText(frameId, 'meta', '\u65f7\u91ce\u7b14\u8bb0  \u00b7  \u7b2c 08 \u671f', M, 220, RAMP_POSTER, {
       color: 'rgba(255,248,236,0.88)',
       fontFamily: FONT_META,
       bold: false,
       fontSize: 22,
     });
-    const date = makeRoleText(frameId, 'meta', '2 0 2 6 . 0 8', R, 220, RAMP_POSTER, {
+    const date = makeRoleText(frameId, 'meta', '2026.08', R, 220, RAMP_POSTER, {
       color: 'rgba(255,248,236,0.72)',
       align: 'right',
       fontFamily: FONT_META,
@@ -162,11 +159,11 @@ const posterFieldStack: BuiltinTemplate = {
       name: '板顶线',
       locked: true,
     });
-    const en = makeRoleText(frameId, 'latinSerif', 'O P E N   F I E L D', M, panelY + 88, RAMP_POSTER, {
+    const en = makeRoleText(frameId, 'meta', '\u653e\u7a7a\u4e00\u4e0b', M, panelY + 88, RAMP_POSTER, {
       color: sand,
-      fontFamily: FONT_LATIN_SERIF,
-      bold: false,
-      fontSize: 30,
+      fontFamily: FONT_META,
+      bold: true,
+      fontSize: 28,
     });
     const enRule = makeLine(frameId, M, panelY + 118, 80, 0, {
       stroke: 'rgba(217,164,65,0.7)',
@@ -189,7 +186,7 @@ const posterFieldStack: BuiltinTemplate = {
       name: '板内线',
       locked: true,
     });
-    const barL = makeRoleText(frameId, 'meta', 'P I C L A B   ·   W E E K E N D', M, panelY + 416, RAMP_POSTER, {
+    const barL = makeRoleText(frameId, 'meta', 'PicLab  \u00b7  \u5468\u672b', M, panelY + 416, RAMP_POSTER, {
       color: 'rgba(255,248,236,0.7)',
       fontFamily: FONT_META,
       fontSize: 22,
@@ -224,7 +221,7 @@ const posterFieldStack: BuiltinTemplate = {
  * POSTER B — exhibition collage
  * Brief: gallery opening · job = "come see"
  * Palette: 摄影 field 60% · 奶油 panel 30% · 珊瑚 accent 10%
- * Type: 得意黑 title 92 / 小薇 fang 26 / Outfit meta 22 / Playfair EN
+ * Type: 得意黑 title 92 / 小薇 fang 26 / meta 刊头 22
  * Grid: 照片 72% 高出血 · 下方奶油排版板 28% · 左轴 56
  * Signature: 珊瑚索引带横跨照片下缘 + 竖排日期轴 + 单色排版板
  * ═══════════════════════════════════════════════════════════ */
@@ -282,10 +279,10 @@ const posterCollage: BuiltinTemplate = {
     // ── 照片上：竖排日期轴贴右，Playfair 展讯名贴左 ────────
     const when = rotateText(
       withHalo(
-        makeRoleText(frameId, 'latinSerif', 'AUG 16 — SEP 30', W - 56, 300, RAMP_POSTER, {
+        makeRoleText(frameId, 'meta', '8.16 — 9.30', W - 56, 300, RAMP_POSTER, {
           color: bone,
           fontSize: 26,
-          fontFamily: FONT_LATIN_SERIF,
+          fontFamily: FONT_META,
           align: 'center',
         }),
         'rgba(18,20,26,0.55)',
@@ -294,7 +291,7 @@ const posterCollage: BuiltinTemplate = {
       90,
     );
     const show = withHalo(
-      makeRoleText(frameId, 'meta', 'EXHIBITION  ·  NO.04', M, 96, RAMP_POSTER, {
+      makeRoleText(frameId, 'meta', '\u5c55\u8baf  \u00b7  \u7b2c 04 \u671f', M, 96, RAMP_POSTER, {
         color: bone,
         fontFamily: FONT_META,
         bold: true,
@@ -323,7 +320,7 @@ const posterCollage: BuiltinTemplate = {
     const foot = makeRoleText(
       frameId,
       'caption',
-      '免费预约  ·  二楼展厅  ·  SAT–SUN',
+      '\u514d\u8d39\u9884\u7ea6  \u00b7  \u4e8c\u697c\u5c55\u5385  \u00b7  \u5468\u516d\u65e5',
       M,
       H - 112,
       RAMP_POSTER,
@@ -348,8 +345,8 @@ const posterCollage: BuiltinTemplate = {
  * CARD A — portrait atelier (dual page)
  * Brief: designer business card · job = "who & how"
  * Palette: 深褐 panel 30% · 米纸 field 60% · 朱红 accent 10%
- * Type: 得意黑 name 72 / 马善政 昭 96 / Outfit meta 15 / Playfair EN
- * Grid: 左 360 深色栏（肖像+职衔） · 右 690 米纸（姓名+联系）
+ * Type: 宋体竖排姓名 72 / 马善政「昭」112 / meta 职衔 14
+ * Grid: 左 360 深色栏（肖像+职衔） · 右 米纸（姓名+联系）
  * Signature: 椭圆肖像 + 竖排姓名 + 肖像环细线 + 背面朱印
  * ═══════════════════════════════════════════════════════════ */
 const cardPortraitStrip: BuiltinTemplate = {
@@ -394,15 +391,15 @@ const cardPortraitStrip: BuiltinTemplate = {
       strokeWidth: 1.5,
       name: '肖像环',
     });
-    const role = makeRoleText(frameId, 'meta', 'ART DIRECTOR', 60, 464, RAMP_CARD, {
+    const role = makeRoleText(frameId, 'meta', '\u827a\u672f\u603b\u76d1', 60, 464, RAMP_CARD, {
       color: 'rgba(247,242,234,0.72)',
       fontFamily: FONT_META,
       fontSize: 14,
       bold: true,
     });
 
-    // ── 右：米纸场，姓名竖排 + 英文竖排 + 联系 ─────────────
-    // 姓名 72px（主标题），英文 20px 竖排作副轴
+    // ── 右：米纸场，姓名竖排 + 职衔副轴 + 联系 ─────────────
+    // 姓名 72px（主标题），副轴竖排保持呼吸
     const nameV = makeRoleText(frameId, 'display', '林昭', 452, 96, RAMP_CARD, {
       color: ink,
       fontSize: 72,
@@ -411,10 +408,11 @@ const cardPortraitStrip: BuiltinTemplate = {
       writingMode: 'vertical',
       align: 'left',
     });
-    const en = makeRoleText(frameId, 'latinSerif', 'LIN ZHAO', 560, 120, RAMP_CARD, {
+    const en = makeRoleText(frameId, 'meta', '\u89c6\u89c9\u5de5\u4f5c\u5ba4', 560, 120, RAMP_CARD, {
       color: accent,
-      fontSize: 20,
-      fontFamily: FONT_LATIN_SERIF,
+      fontSize: 18,
+      fontFamily: FONT_META,
+      bold: true,
       writingMode: 'vertical',
     });
     const line = makeLine(frameId, 452, 348, 120, 0, {
@@ -553,7 +551,7 @@ const cardSeal: BuiltinTemplate = {
     const meta = makeRoleText(
       frameId,
       'meta',
-      'WECHAT  shenyan.print\nMAIL  hi@shenyan.design',
+      '\u5fae\u4fe1  shenyan.print\n\u90ae\u7bb1  hi@shenyan.design',
       90,
       384,
       RAMP_CARD,
@@ -596,7 +594,7 @@ const adPriceSplit: BuiltinTemplate = {
 
     // ── 巨价压住照片下缘（白字 + halo，可读性描边）──────────
     const eyebrow = withHalo(
-      makeRoleText(frameId, 'meta', 'WEEKEND SET', M, 96, RAMP_SQUARE, {
+      makeRoleText(frameId, 'meta', '\u5468\u672b\u5957\u9910', M, 96, RAMP_SQUARE, {
         color: cream,
         fontFamily: FONT_META,
         bold: true,
@@ -682,14 +680,14 @@ const adPriceSplit: BuiltinTemplate = {
  * AD B — material corner
  * Brief: stone texture homeware · job = "touch it"
  * Palette: 石材 field 60% · 深罩 30% · 沙金 accent 10%
- * Type: Playfair brand 30 / 得意黑 title 76 / 小薇 sub 26 / Mono SKU 26
+ * Type: meta 品牌 28 / 得意黑 title 76 / 小薇 sub 26 / meta 编号 24
  * Grid: 右上角饰方盘 · 左下信息左轴 64
  * Signature: 沙金角盘 + 左信息块（无抢戏 CTA）
  * ═══════════════════════════════════════════════════════════ */
 const adTexture: BuiltinTemplate = {
   id: 'builtin-ad-texture',
   name: '材质角饰 · 广告',
-  description: '石材质感全场 + 角标 SKU · 克制促销',
+  description: '石材质感全场 + 角标编号 · 克制促销',
   sceneId: 'ad',
   tags: ['摄影'],
   build: async ({ assets }) => {
@@ -724,18 +722,19 @@ const adTexture: BuiltinTemplate = {
       name: '角饰',
       locked: true,
     });
-    const sku = makeRoleText(frameId, 'meta', 'SKU\n04', W - 146, 106, RAMP_SQUARE, {
+    const sku = makeRoleText(frameId, 'meta', '\u7f16\u53f7\n04', W - 146, 106, RAMP_SQUARE, {
       color: ink,
       align: 'center',
-      fontFamily: FONT_MONO,
+      fontFamily: FONT_META,
       bold: true,
-      fontSize: 26,
+      fontSize: 24,
       lineHeight: 1.25,
     });
-    const brand = makeRoleText(frameId, 'latinSerif', 'ATELIER RAW', 64, 740, RAMP_SQUARE, {
+    const brand = makeRoleText(frameId, 'meta', '\u539f\u6599\u5de5\u574a', 64, 740, RAMP_SQUARE, {
       color: accent,
-      fontFamily: FONT_LATIN_SERIF,
-      fontSize: 30,
+      fontFamily: FONT_META,
+      bold: true,
+      fontSize: 28,
     });
     const title = makeRoleText(frameId, 'display', '触感系列', 64, 836, RAMP_SQUARE, {
       color: bone,
@@ -844,9 +843,9 @@ const socialQuoteCover: BuiltinTemplate = {
  * SOCIAL B — open house announce
  * Brief: studio open house · job = "save the date"
  * Palette: 静物照片 50% · 左罩 40% · 珊瑚日期带 10%
- * Type: Bebas date 128 / Bebas EN 64 / 小薇 caption 22 / Outfit meta 20
+ * Type: 黑体日期 128 / 黑体主标 72 / 小薇 caption 22 / meta 刊头 24
  * Grid: 右 240 日期带 · 左 62% 文字块 · 左轴 48
- * Signature: 珊瑚竖日期带 + EN 双行标题 + 珊瑚强调词
+ * Signature: 珊瑚竖日期带 + 中文双行标题 + 珊瑚地点
  * ═══════════════════════════════════════════════════════════ */
 const socialAnnounce: BuiltinTemplate = {
   id: 'builtin-social-announce',
@@ -887,7 +886,7 @@ const socialAnnounce: BuiltinTemplate = {
       name: '日期带',
       locked: true,
     });
-    const month = makeRoleText(frameId, 'meta', 'AUG', W - 120, 96, RAMP_SQUARE, {
+    const month = makeRoleText(frameId, 'meta', '\u516b\u6708', W - 120, 96, RAMP_SQUARE, {
       color: bone,
       align: 'center',
       fontSize: 22,
@@ -895,15 +894,16 @@ const socialAnnounce: BuiltinTemplate = {
       bold: true,
     });
     const day = condenseText(
-      makeRoleText(frameId, 'latinDisplay', '16', W - 120, 200, RAMP_SQUARE, {
+      makeRoleText(frameId, 'display', '16', W - 120, 200, RAMP_SQUARE, {
         color: bone,
         align: 'center',
         fontSize: 128,
-        fontFamily: FONT_LATIN_DISPLAY,
+        fontFamily: FONT_HEI,
+        bold: true,
       }),
       0.86,
     );
-    const time = makeRoleText(frameId, 'meta', 'SAT\n14:00', W - 120, 760, RAMP_SQUARE, {
+    const time = makeRoleText(frameId, 'meta', '\u5468\u516d\n14:00', W - 120, 760, RAMP_SQUARE, {
       color: bone,
       align: 'center',
       fontFamily: FONT_META,
@@ -912,18 +912,16 @@ const socialAnnounce: BuiltinTemplate = {
       lineHeight: 1.5,
     });
 
-    // EN headline + coral accent word — no stroke on solid field
-    const en = condenseText(
-      makeRoleText(frameId, 'latinDisplay', 'OPEN HOUSE', 48, 640, RAMP_SQUARE, {
-        color: bone,
-        fontSize: 64,
-        fontFamily: FONT_LATIN_DISPLAY,
-      }),
-      0.76,
-    );
-    const zh = makeRoleText(frameId, 'display', '开放日', 48, 748, RAMP_SQUARE, {
-      color: coral,
-      fontSize: 64,
+    // Chinese-first masthead on solid veil — coral accent for place
+    const en = makeRoleText(frameId, 'meta', '\u5de5\u4f5c\u5ba4\u9080\u8bf7', 48, 640, RAMP_SQUARE, {
+      color: 'rgba(255,248,240,0.78)',
+      fontSize: 24,
+      fontFamily: FONT_META,
+      bold: true,
+    });
+    const zh = makeRoleText(frameId, 'display', '开放日', 48, 700, RAMP_SQUARE, {
+      color: bone,
+      fontSize: 72,
       fontFamily: FONT_HEI,
       bold: true,
     });
@@ -934,7 +932,7 @@ const socialAnnounce: BuiltinTemplate = {
       48,
       920,
       RAMP_SQUARE,
-      { color: 'rgba(255,248,240,0.8)', fontFamily: FONT_FANG, fontSize: 22 },
+      { color: coral, fontFamily: FONT_FANG, fontSize: 22 },
     );
 
     return finish(doc, frame, [bg, veil, band, month, day, time, en, zh, where]);
@@ -1134,24 +1132,25 @@ const wechatSubSquare: BuiltinTemplate = {
       name: '边标',
     });
 
-    const num = makeRoleText(frameId, 'latinDisplay', '07', 72, 296, RAMP_SQUARE, {
+    const num = makeRoleText(frameId, 'display', '07', 72, 280, RAMP_SQUARE, {
       color: coral,
       align: 'left',
-      fontSize: 168,
-      fontFamily: FONT_LATIN_DISPLAY,
-    });
-    const title = makeRoleText(frameId, 'display', '条实用清单', 76, 524, RAMP_SQUARE, {
-      color: bone,
-      align: 'left',
-      fontSize: 56,
+      fontSize: 160,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(frameId, 'caption', '次条封面 · 收藏备用', 76, 668, RAMP_SQUARE, {
+    const title = makeRoleText(frameId, 'display', '条实用清单', 72, 520, RAMP_SQUARE, {
+      color: bone,
+      align: 'left',
+      fontSize: 52,
+      fontFamily: FONT_HEI,
+      bold: true,
+    });
+    const sub = makeRoleText(frameId, 'caption', '次条封面 · 收藏备用', 72, 660, RAMP_SQUARE, {
       color: 'rgba(255,248,236,0.65)',
       align: 'left',
       fontFamily: FONT_FANG,
-      fontSize: 24,
+      fontSize: 22,
     });
 
     return finish(doc, frame, [bg, field, tick, num, title, sub]);
@@ -1224,13 +1223,16 @@ const xhsProductSquare: BuiltinTemplate = {
     const H = 1080;
     const bone = '#FFF8EC';
     const ink = '#0C0B0A';
-    const photo = await loadTemplateAsset('product');
+    // Own gadget plate — never reuse promo headphone `product.jpg`
+    const photo = await loadTemplateAsset('gadget');
     const { doc, frameId } = emptyDoc('产品方图', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '方图', '#F0F0F0');
 
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '产品',
       locked: true,
+      focusX: 0.5,
+      focusY: 0.48,
     });
     const topVeil = makeVeil(frameId, {
       x: 0,

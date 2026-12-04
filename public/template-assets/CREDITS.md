@@ -35,6 +35,7 @@ Photographers retain copyright; attribution appreciated (listed below).
 | paper.jpg | `paper` | texture | `1516414447565-b14be0adf13e` | Thought Catalog |
 | stone.jpg | `stone` | texture | `1550684848-fac1c5b4e853` | Pawel Czerwinski |
 | product.jpg | `product` | product | `1505740420928-5e560c06d30e` | C D-X |
+| gadget.jpg | `gadget` | product | `1526170375885-4d8ecf77b99f` | Enes |
 | bakery.jpg | `bakery` | still-life | `1549931319-a545dcf3bc73` | Wesual Click |
 | drink.jpg | `drink` | still-life | `1556679343-c7306c1976bc` | Unsplash |
 | noodles.jpg | `noodles` | still-life | `1569718212165-3a8278d5f624` | Unsplash |
@@ -42,10 +43,6 @@ Photographers retain copyright; attribution appreciated (listed below).
 | run.jpg | `run` | people | `1552674605-db6ffd4facb5` | Unsplash |
 | lift.jpg | `lift` | people | `1517836357463-d25dfeac3438` | Victor Freitas |
 
-Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=28
+Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=29
 
-**Scenic curation notes (v0.1.27):** landscape slots were re-chosen for typography — calm sky / sand / water / cloud bands, recognizable place or subject, 3:4 portrait crops with a reserved title zone. `hills.jpg` remains Luca Bravo’s Braies portrait crop for vertical poster covers.
-
-**Honesty pass (v0.1.31):** added dedicated cafe/training plates (`bakery` / `drink` / `noodles` / `dessert` / `run` / `lift`) so 探店测评 and 城市训练周记 no longer reuse Plog/Polaroid stock or mislabel flowers as tea.
-
-Regenerate via: `node scripts/fetch-template-assets.mjs`
+Scenic slots prefer calm sky / sand / water / cloud bands for typography. `hills.jpg` remains a 2160×3240 Braies portrait for vertical posters.

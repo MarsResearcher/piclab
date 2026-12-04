@@ -191,7 +191,7 @@ const sigVibeScriptOcean: BuiltinTemplate = {
         fontFamily: FONT_KAI,
         fontSize: 24,
       }),
-      makeRoleText(frameId, 'meta', 'C O A S T   ·   N O T E', left, H - 148, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '海岸笔记  ·  周末', left, H - 148, XHS_SIG_RAMP, {
         name: '刊脚',
         color: 'rgba(14,26,34,0.4)',
         fontFamily: FONT_META,
@@ -266,7 +266,7 @@ const sigTypeCollisionField: BuiltinTemplate = {
         fontFamily: FONT_KAI,
         fontSize: 21,
       }),
-      makeRoleText(frameId, 'meta', 'O P E N   R I D G E   ·   2 0 2 6', W / 2, H - 128, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '开放脊线  ·  2026', W / 2, H - 128, XHS_SIG_RAMP, {
         name: '刊脚',
         align: 'center',
         color: bone,
@@ -409,6 +409,9 @@ const sigGridFitness: BuiltinTemplate = {
     const detail = await loadTemplateAsset('lift');
     const pad = 48;
     const heroH = 640;
+    // Square mask box; landscape cover can overshoot until mask clips — keep list clear of that edge.
+    const thumb = 160;
+    const listX = 300;
     const nodes: SceneNode[] = [
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: ink, name: '底场' }),
       makeImageInRect(frameId, assets, hero, 0, 0, W, heroH, {
@@ -425,7 +428,7 @@ const sigGridFitness: BuiltinTemplate = {
         fill: 'linear-gradient(180deg, rgba(14,14,16,0) 0%, rgba(14,14,16,0.92) 100%)',
         name: '衔接晕',
       }),
-      makeImageInRect(frameId, assets, detail, pad, heroH + 28, 200, 200, {
+      makeImageInRect(frameId, assets, detail, pad, heroH + 48, thumb, thumb, {
         name: '槽位2',
         mask: 'roundRect',
         maskRadius: 6,
@@ -456,20 +459,20 @@ const sigGridFitness: BuiltinTemplate = {
     plan.forEach((row, i) => {
       const y = heroH + 48 + i * 100;
       nodes.push(
-        makeRoleText(frameId, 'meta', row.day, pad + 232, y + 8, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'meta', row.day, listX, y + 8, XHS_SIG_RAMP, {
           name: `日${i + 1}`,
           color: accent,
           fontFamily: FONT_META,
           fontSize: 22,
           bold: true,
         }),
-        makeRoleText(frameId, 'body', row.item, pad + 300, y + 10, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'body', row.item, listX + 52, y + 10, XHS_SIG_RAMP, {
           name: `条目${i + 1}`,
           color: bone,
           fontFamily: FONT_SANS,
           fontSize: 28,
         }),
-        makeLine(frameId, pad + 232, y + 64, W - pad * 2 - 232, 0, {
+        makeLine(frameId, listX, y + 64, W - pad - listX, 0, {
           stroke: 'rgba(242,240,234,0.12)',
           strokeWidth: 1,
           name: `线${i + 1}`,
@@ -514,7 +517,7 @@ const sigVlogBurst: BuiltinTemplate = {
         fill: 'linear-gradient(180deg, rgba(8,6,14,0) 0%, rgba(8,6,14,0.72) 100%)',
         name: '刊脚晕',
       }),
-      makeRoleText(frameId, 'meta', 'EP. 07  ·  夜出', 56, 120, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '第 07 集  ·  夜出', 56, 120, XHS_SIG_RAMP, {
         name: '刊头',
         color: 'rgba(255,248,236,0.72)',
         fontFamily: FONT_META,
@@ -540,7 +543,7 @@ const sigVlogBurst: BuiltinTemplate = {
         fontFamily: FONT_KAI,
         fontSize: 24,
       }),
-      makeRoleText(frameId, 'meta', 'N I G H T   ·   W A L K', 56, H - 88, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '夜行  ·  散步', 56, H - 88, XHS_SIG_RAMP, {
         name: '刊脚',
         color: 'rgba(255,248,236,0.45)',
         fontFamily: FONT_META,
@@ -589,7 +592,7 @@ const sigChecklistTravel: BuiltinTemplate = {
         fill: 'linear-gradient(180deg, rgba(20,26,34,0) 0%, rgba(20,26,34,0.28) 100%)',
         name: '衔接晕',
       }),
-      makeRoleText(frameId, 'meta', 'A B O V E   C L O U D S   ·   3 1 0 0 m', left, 160, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '云上海拔  ·  3100 m', left, 160, XHS_SIG_RAMP, {
         name: '地点',
         color: 'rgba(20,26,34,0.58)',
         fontFamily: FONT_META,
@@ -618,7 +621,7 @@ const sigChecklistTravel: BuiltinTemplate = {
         fontSize: 36,
         bold: true,
       }),
-      makeRoleText(frameId, 'caption', 'pack list  ·  before the ridge', left, heroH + 116, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'caption', '出发前  ·  勾选再走', left, heroH + 116, XHS_SIG_RAMP, {
         name: '副标',
         color: 'rgba(20,26,34,0.45)',
         fontFamily: FONT_META,
