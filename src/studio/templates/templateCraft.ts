@@ -12,7 +12,76 @@ import {
   type StudioDocument,
   type TextNode,
 } from '../model';
+import { measureTextBounds } from '../engine/textMetrics';
 import { makeGroup, makeLine, makeShape } from '../scenes/helpers';
+
+/**
+ * Place `node` fully above `anchor` with a clear gap.
+ * Text anchors use middle baseline — never stack by raw Y deltas alone.
+ */
+export function placeTextAbove(anchor: TextNode, node: TextNode, gap = 24): TextNode {
+  const a = measureTextBounds(anchor);
+  const b = measureTextBounds(node);
+  return {
+    ...node,
+    transform: {
+      ...node.transform,
+      y: anchor.transform.y + a.oy - gap - b.h - b.oy,
+    },
+  };
+}
+
+/** Place `node` fully below `anchor` with a clear gap. */
+export function placeTextBelow(anchor: TextNode, node: TextNode, gap = 24): TextNode {
+  const a = measureTextBounds(anchor);
+  const b = measureTextBounds(node);
+  return {
+    ...node,
+    transform: {
+      ...node.transform,
+      y: anchor.transform.y + a.oy + a.h + gap - b.oy,
+    },
+  };
+}
+
+/**
+ * Place `node` to the right of `anchor` with a horizontal gap.
+ * `vAlign: 'bottom'` optically seats a unit mark on the number baseline.
+ */
+export function placeTextRight(
+  anchor: TextNode,
+  node: TextNode,
+  gap = 12,
+  vAlign: 'center' | 'bottom' = 'center',
+): TextNode {
+  const a = measureTextBounds(anchor);
+  const b = measureTextBounds(node);
+  const x = anchor.transform.x + a.ox + a.w + gap - b.ox;
+  const y =
+    vAlign === 'bottom'
+      ? anchor.transform.y + a.oy + a.h - b.oy - b.h
+      : anchor.transform.y + a.oy + a.h / 2 - b.oy - b.h / 2;
+  return {
+    ...node,
+    transform: {
+      ...node.transform,
+      x,
+      y,
+    },
+  };
+}
+
+/** Bottom edge of a text node in document space (middle-baseline aware). */
+export function textBottom(node: TextNode): number {
+  const b = measureTextBounds(node);
+  return node.transform.y + b.oy + b.h;
+}
+
+/** Top edge of a text node in document space. */
+export function textTop(node: TextNode): number {
+  const b = measureTextBounds(node);
+  return node.transform.y + b.oy;
+}
 
 /** Direct children of a parent among a flat node list (for group trees). */
 export function rootIdsOf(nodes: SceneNode[], parentId: string): string[] {

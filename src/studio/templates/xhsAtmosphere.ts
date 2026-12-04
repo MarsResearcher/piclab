@@ -102,7 +102,7 @@ export function makeOffsetShadowCard(
       y: opts.y + off,
       width: opts.width,
       height: opts.height,
-      fill: opts.shadow ?? '#E85D7A',
+      fill: opts.shadow ?? 'rgba(28,25,22,0.12)',
       cornerRadius: radius,
       name: '\u7eb8\u58f3\u9634\u5f71',
       locked: true,
@@ -113,8 +113,8 @@ export function makeOffsetShadowCard(
       width: opts.width,
       height: opts.height,
       fill: opts.fill ?? '#FFFCF7',
-      stroke: opts.stroke ?? '#1A1510',
-      strokeWidth: opts.strokeWidth ?? 4,
+      stroke: opts.stroke ?? 'rgba(26,21,16,0.14)',
+      strokeWidth: opts.strokeWidth ?? 1.5,
       cornerRadius: radius,
       name: '\u7eb8\u58f3',
       locked: true,
@@ -278,8 +278,8 @@ export function makeWindowChrome(
 ): SceneNode[] {
   const barH = opts.barH ?? 48;
   const fill = opts.fill ?? '#FFFCF7';
-  const barFill = opts.barFill ?? '#FFF3D6';
-  const stroke = opts.stroke ?? '#1A1510';
+  const barFill = opts.barFill ?? '#E8F0EB';
+  const stroke = opts.stroke ?? 'rgba(26,21,16,0.18)';
   const dots = ['#FF5F57', '#FEBC2E', '#28C840'];
   const nodes: SceneNode[] = [
     makeShape(parentId, 'roundRect', {
@@ -289,7 +289,7 @@ export function makeWindowChrome(
       height: opts.height,
       fill,
       stroke,
-      strokeWidth: 4,
+      strokeWidth: 1.5,
       cornerRadius: 16,
       name: '\u7eb8\u58f3',
       locked: true,
@@ -337,6 +337,17 @@ export function makeWindowChrome(
   return nodes;
 }
 
+/** Optional photo/kraft plate blended into a journal page face. */
+export type JournalPageMaterial = {
+  texture?: ImageData;
+  /** 0–1 alpha for the texture plate (default 0.34). */
+  opacity?: number;
+  /** Canvas composite for the texture (default soft-light). */
+  blend?: GlobalCompositeOperation;
+  /** Extra procedural fiber grain 0–1 (default 0.22 when texture set, else 0.14). */
+  grain?: number;
+};
+
 /** Inner page chrome baked into the journal shell (not separate layers). */
 export type JournalShellPage =
   | {
@@ -349,6 +360,7 @@ export type JournalShellPage =
       stroke?: string;
       accent?: string;
       radius?: number;
+      material?: JournalPageMaterial;
     }
   | {
       kind: 'plain';
@@ -360,6 +372,7 @@ export type JournalShellPage =
       stroke?: string;
       strokeWidth?: number;
       radius?: number;
+      material?: JournalPageMaterial;
     }
   | {
       kind: 'offsetCard';
@@ -373,6 +386,7 @@ export type JournalShellPage =
       radius?: number;
       stroke?: string;
       strokeWidth?: number;
+      material?: JournalPageMaterial;
     }
   | {
       kind: 'spiral';
@@ -383,6 +397,7 @@ export type JournalShellPage =
       paper?: string;
       ring?: string;
       hole?: string;
+      material?: JournalPageMaterial;
     }
   | {
       kind: 'window';
@@ -394,6 +409,7 @@ export type JournalShellPage =
       barFill?: string;
       stroke?: string;
       barH?: number;
+      material?: JournalPageMaterial;
     };
 
 function roundRectPath(
@@ -421,9 +437,13 @@ function paintField(
   fill: string,
   grid?: string,
   gridStep = 48,
+  material?: JournalPageMaterial,
 ): void {
   ctx.fillStyle = fill;
   ctx.fillRect(0, 0, w, h);
+  if (material) {
+    paintPageMaterial(ctx, 0, 0, w, h, 0, material);
+  }
   if (!grid) return;
   ctx.strokeStyle = grid;
   ctx.lineWidth = 1;
@@ -437,6 +457,96 @@ function paintField(
     ctx.lineTo(w, y + 0.5);
   }
   ctx.stroke();
+}
+
+/** Cover-draw ImageData into a rect (object-fit: cover). */
+function drawImageDataCover(
+  ctx: CanvasRenderingContext2D,
+  image: ImageData,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+): void {
+  const tmp = document.createElement('canvas');
+  tmp.width = image.width;
+  tmp.height = image.height;
+  tmp.getContext('2d')!.putImageData(image, 0, 0);
+  const scale = Math.max(w / image.width, h / image.height);
+  const dw = image.width * scale;
+  const dh = image.height * scale;
+  const dx = x + (w - dw) / 2;
+  const dy = y + (h - dh) / 2;
+  ctx.drawImage(tmp, dx, dy, dw, dh);
+}
+
+/** Soft fiber noise — keeps type readable while killing flat digital fills. */
+function paintPaperGrain(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  amount: number,
+): void {
+  if (amount <= 0) return;
+  const iw = Math.max(1, Math.round(w));
+  const ih = Math.max(1, Math.round(h));
+  const grain = ctx.createImageData(iw, ih);
+  const d = grain.data;
+  const amp = Math.round(28 * Math.min(1, amount));
+  for (let i = 0; i < d.length; i += 4) {
+    const n = (Math.random() - 0.5) * 2 * amp;
+    const v = 128 + n;
+    d[i] = v;
+    d[i + 1] = v;
+    d[i + 2] = v;
+    d[i + 3] = Math.round(36 * Math.min(1, amount));
+  }
+  ctx.save();
+  ctx.globalCompositeOperation = 'soft-light';
+  const tmp = document.createElement('canvas');
+  tmp.width = iw;
+  tmp.height = ih;
+  tmp.getContext('2d')!.putImageData(grain, 0, 0);
+  ctx.drawImage(tmp, x, y, w, h);
+  ctx.restore();
+}
+
+/**
+ * Clip to a rounded page face and blend kraft/photo texture + grain.
+ * Call after the solid fill so the base tint remains; texture rides on top.
+ */
+function paintPageMaterial(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  radius: number,
+  material: JournalPageMaterial,
+): void {
+  const opacity = material.opacity ?? (material.texture ? 0.34 : 0);
+  const grain = material.grain ?? (material.texture ? 0.22 : 0.14);
+  const blend = material.blend ?? 'soft-light';
+  ctx.save();
+  if (radius > 0) {
+    roundRectPath(ctx, x, y, w, h, radius);
+    ctx.clip();
+  } else {
+    ctx.beginPath();
+    ctx.rect(x, y, w, h);
+    ctx.clip();
+  }
+  if (material.texture && opacity > 0) {
+    ctx.globalAlpha = opacity;
+    ctx.globalCompositeOperation = blend;
+    drawImageDataCover(ctx, material.texture, x, y, w, h);
+    ctx.globalAlpha = 1;
+    ctx.globalCompositeOperation = 'source-over';
+  }
+  paintPaperGrain(ctx, x, y, w, h, grain);
+  ctx.restore();
 }
 
 function paintShellPage(ctx: CanvasRenderingContext2D, page: JournalShellPage): void {
@@ -453,8 +563,12 @@ function paintShellPage(ctx: CanvasRenderingContext2D, page: JournalShellPage): 
       roundRectPath(ctx, page.x, page.y, page.width, page.height, radius);
       ctx.fillStyle = fill;
       ctx.fill();
+      if (page.material) {
+        paintPageMaterial(ctx, page.x, page.y, page.width, page.height, radius, page.material);
+      }
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 4;
+      roundRectPath(ctx, page.x, page.y, page.width, page.height, radius);
       ctx.stroke();
       break;
     }
@@ -463,7 +577,11 @@ function paintShellPage(ctx: CanvasRenderingContext2D, page: JournalShellPage): 
       roundRectPath(ctx, page.x, page.y, page.width, page.height, radius);
       ctx.fillStyle = page.fill ?? '#FFFCF7';
       ctx.fill();
+      if (page.material) {
+        paintPageMaterial(ctx, page.x, page.y, page.width, page.height, radius, page.material);
+      }
       if (page.stroke) {
+        roundRectPath(ctx, page.x, page.y, page.width, page.height, radius);
         ctx.strokeStyle = page.stroke;
         ctx.lineWidth = page.strokeWidth ?? 3;
         ctx.stroke();
@@ -479,6 +597,10 @@ function paintShellPage(ctx: CanvasRenderingContext2D, page: JournalShellPage): 
       roundRectPath(ctx, page.x, page.y, page.width, page.height, radius);
       ctx.fillStyle = page.fill ?? '#FFFCF7';
       ctx.fill();
+      if (page.material) {
+        paintPageMaterial(ctx, page.x, page.y, page.width, page.height, radius, page.material);
+      }
+      roundRectPath(ctx, page.x, page.y, page.width, page.height, radius);
       ctx.strokeStyle = page.stroke ?? '#1A1510';
       ctx.lineWidth = page.strokeWidth ?? 4;
       ctx.stroke();
@@ -491,6 +613,9 @@ function paintShellPage(ctx: CanvasRenderingContext2D, page: JournalShellPage): 
       roundRectPath(ctx, page.x, page.y, page.width, page.height, 8);
       ctx.fillStyle = paper;
       ctx.fill();
+      if (page.material) {
+        paintPageMaterial(ctx, page.x, page.y, page.width, page.height, 8, page.material);
+      }
       const margin = 28;
       const count = Math.max(6, Math.floor(page.height / 90));
       const step = (page.height - margin * 2) / (count - 1);
@@ -519,8 +644,12 @@ function paintShellPage(ctx: CanvasRenderingContext2D, page: JournalShellPage): 
       roundRectPath(ctx, page.x, page.y, page.width, page.height, 16);
       ctx.fillStyle = fill;
       ctx.fill();
+      if (page.material) {
+        paintPageMaterial(ctx, page.x, page.y, page.width, page.height, 16, page.material);
+      }
       ctx.strokeStyle = stroke;
       ctx.lineWidth = 4;
+      roundRectPath(ctx, page.x, page.y, page.width, page.height, 16);
       ctx.stroke();
       roundRectPath(ctx, page.x, page.y, page.width, barH, 16);
       ctx.fillStyle = barFill;
@@ -554,11 +683,18 @@ function paintShellPage(ctx: CanvasRenderingContext2D, page: JournalShellPage): 
 /**
  * Full-bleed journal shell: outer field (+ grid) + inner page chrome in ONE bitmap.
  * Product model: replaceable「手账壳」— content/text/stickers sit on top.
+ * Optional kraft/photo materials keep polaroids on a real page, not a flat fill.
  */
 export function rasterJournalShell(
   width: number,
   height: number,
-  opts: { field: string; grid?: string; gridStep?: number; page?: JournalShellPage },
+  opts: {
+    field: string;
+    grid?: string;
+    gridStep?: number;
+    page?: JournalShellPage;
+    fieldMaterial?: JournalPageMaterial;
+  },
 ): ImageData {
   const w = Math.max(1, Math.round(width));
   const h = Math.max(1, Math.round(height));
@@ -566,7 +702,7 @@ export function rasterJournalShell(
   canvas.width = w;
   canvas.height = h;
   const ctx = canvas.getContext('2d')!;
-  paintField(ctx, w, h, opts.field, opts.grid, opts.gridStep);
+  paintField(ctx, w, h, opts.field, opts.grid, opts.gridStep, opts.fieldMaterial);
   if (opts.page) paintShellPage(ctx, opts.page);
   return ctx.getImageData(0, 0, w, h);
 }
@@ -593,6 +729,7 @@ export function makeJournalShell(
     field: string;
     grid?: string;
     page?: JournalShellPage;
+    fieldMaterial?: JournalPageMaterial;
     name?: string;
   },
 ): ImageNode {
@@ -600,6 +737,7 @@ export function makeJournalShell(
     field: opts.field,
     grid: opts.grid,
     page: opts.page,
+    fieldMaterial: opts.fieldMaterial,
   });
   return makeImageInRect(parentId, assets, image, 0, 0, opts.width, opts.height, {
     name: opts.name ?? '\u624b\u8d26\u58f3',

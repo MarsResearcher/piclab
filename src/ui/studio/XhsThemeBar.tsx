@@ -23,7 +23,8 @@ type Props = {
  * Prefer sidebar variant so it never covers the canvas.
  */
 export function XhsThemeBar({ theme, onChange, variant = 'sidebar' }: Props) {
-  const [open, setOpen] = useState(true);
+  // Default collapsed — denser right rail; open only when editing theme.
+  const [open, setOpen] = useState(false);
   const set = <K extends keyof XhsTheme>(key: K, value: XhsTheme[K]) => {
     onChange({ ...theme, [key]: value });
   };

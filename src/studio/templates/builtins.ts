@@ -27,20 +27,21 @@ import {
 import {
   condenseText,
   makeVeil,
+  placeTextAbove,
+  placeTextBelow,
+  placeTextRight,
   rotateText,
+  textBottom,
+  textTop,
 } from './templateCraft';
 import {
   FONT_FANG,
   FONT_HEI,
   FONT_KAI,
   FONT_LATIN_DISPLAY,
-  FONT_LATIN_SANS,
-  FONT_LATIN_SERIF,
   FONT_META,
-  FONT_MONO,
   FONT_SONG,
   FONT_XING,
-  FONT_YUAN,
 } from './templatePalettes';
 import {
   XHS_CARD_TYPES,
@@ -75,10 +76,9 @@ function finish(doc: StudioDocument, frame: FrameNode, nodes: SceneNode[]): Stud
  * Palette: 青绿山野照片 65% · 深墨绿排版板 25% · 沙金 accent 10%
  *   —— accent 用沙金 #D9A441（低饱和暖色，与照片青绿冷暖对比；
  *       区别于展讯的珊瑚，模板间不雷同）
- * Type: 得意黑 旷野 竖排 176 / Playfair OPEN FIELD 竖排 30 / 小薇 sub 28 /
- *       文楷 诗句 40 / Outfit meta 26 全大写正字距
+ * Type: 宋体竖排「旷野」128 / 黑体刊头 22 / 文楷诗句 36 / meta 副题 28
  * Grid: 左轴 72 · 右轴 1008 · 顶部 6% 刊头 · 中部 62% 照片呼吸
- * Signature: 竖排"旷野"大字 + 中英横竖对位 + 发丝分隔线 + 顶部细体日期
+ * Signature: 竖排「旷野」+ 中文刊头 / 排版板诗句 + 发丝分隔线
  * ═══════════════════════════════════════════════════════════ */
 const posterFieldStack: BuiltinTemplate = {
   id: 'builtin-poster-field',
@@ -97,90 +97,59 @@ const posterFieldStack: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('旷野编辑', 'poster');
     const frame = makeFrame(frameId, W, H, '海报', '#0E1A14');
 
-    // ── field: full-bleed 青绿山野照片（顶部天空较亮，需渐变晕）──
+    // Bias crop upward so the calm sky band is deeper under the vertical title.
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '山野底',
       locked: true,
+      focusX: 0.48,
+      focusY: 0.28,
     });
-    // 顶部竖向渐变晕：顶部最深 → 向下渐隐到 0。
-    // 覆盖标题区（y0-760），保证竖排大字在亮天空上有稳定对比度，
-    // 且不压死天空（比平铺色罩通透）。
+    // Stronger sky veil — contrast from value, not from type stroke.
     const topVeil = makeVeil(frameId, {
       x: 0,
       y: 0,
       width: W,
-      height: 760,
-      fill: 'linear-gradient(180deg, rgba(8,18,12,0.46) 0%, rgba(8,18,12,0.22) 42%, rgba(8,18,12,0.05) 78%, rgba(8,18,12,0) 100%)',
+      height: 820,
+      fill: 'linear-gradient(180deg, rgba(8,18,12,0.55) 0%, rgba(8,18,12,0.28) 38%, rgba(8,18,12,0.08) 72%, rgba(8,18,12,0) 100%)',
       name: '顶晕',
     });
-
-    // ── 顶部刊头：全大写 + 正字距（空格模拟）+ 细体 ────────
-    const issue = withHalo(
-      makeRoleText(frameId, 'meta', 'F I E L D   N O T E S   ·   V O L . 0 8', M, 80, RAMP_POSTER, {
-        color: bone,
-        fontFamily: FONT_META,
-        bold: false,
-        fontSize: 26,
-      }),
-      'rgba(8,18,12,0.55)',
-      3,
-    );
-    const date = withHalo(
-      makeRoleText(frameId, 'meta', '2 0 2 6 . 0 8', R, 80, RAMP_POSTER, {
-        color: 'rgba(255,248,236,0.78)',
-        align: 'right',
-        fontFamily: FONT_META,
-        bold: false,
-        fontSize: 26,
-      }),
-      'rgba(8,18,12,0.5)',
-      3,
-    );
-
-    // ── 主标题：竖排"旷野" 176px 楷书，lineHeight 拉开字距 ──
-    //    楷书（霞鹜文楷）= 为竖排而生的书法字体，笔画有粗细、有书卷气；
-    //    绝不能竖排得意黑（Smiley Sans Oblique 是斜体，竖排会倾斜发虚）
-    //    竖排大字 + 字距拉开 = 东方留白美学 + 向下延展的节奏
-    //    注意：竖排时 transform.x 是列中心，需 +fontSize/2 让字左缘贴左轴
-    // 竖排标题在亮天空上 → 渐变晕罩已保证对比，halo 减到 4px（楷书笔画细）
-    const zh = withHalo(
-      makeRoleText(frameId, 'display', '旷野', M + 88, 396, RAMP_POSTER, {
-        color: bone,
-        fontSize: 176,
-        fontFamily: FONT_SONG,
-        bold: false,
-        writingMode: 'vertical',
-        lineHeight: 1.34,
-      }),
-      'rgba(8,18,12,0.55)',
-      4,
-    );
-    // 对位：右侧横排 Playfair 细字（正字距空格模拟）——
-    //    横竖对比 × 中西对比 × 粗细对比，三种编辑式对比叠一层
-    //    注意：沙金在亮天空上对比度仅 1.05，必须用强 halo 立起来；
-    //    Playfair 优雅衬线不做 condense（压缩只适合黑体 display）
-    const en = withHalo(
-      makeRoleText(frameId, 'latinSerif', 'O P E N   F I E L D', M + 336, 468, RAMP_POSTER, {
-        color: sand,
-        fontFamily: FONT_LATIN_SERIF,
-        bold: false,
-        fontSize: 30,
-      }),
-      'rgba(8,18,12,0.7)',
-      4,
-    );
-    // 对位锚点：沙金细线连接竖排标题与英文
-    const enRule = makeLine(frameId, M + 336, 492, 96, 0, {
-      stroke: 'rgba(217,164,65,0.85)',
-      strokeWidth: 1.5,
-      name: '对位线',
-      locked: true,
+    // Narrow column veil behind vertical title so both glyphs read over rock if they kiss the ridge.
+    const titleVeil = makeVeil(frameId, {
+      x: M - 12,
+      y: 240,
+      width: 168,
+      height: 360,
+      fill: 'linear-gradient(90deg, rgba(8,18,12,0.42) 0%, rgba(8,18,12,0.18) 70%, rgba(8,18,12,0) 100%)',
+      name: '竖题晕',
     });
 
-    // ── 中部：照片呼吸 62%，不放任何元素 ──────────────────
+    // Masthead clears the top ~1/10 safe band.
+    const issue = makeRoleText(frameId, 'meta', '\u65f7\u91ce\u7b14\u8bb0  \u00b7  \u7b2c 08 \u671f', M, 220, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.88)',
+      fontFamily: FONT_META,
+      bold: false,
+      fontSize: 22,
+    });
+    const date = makeRoleText(frameId, 'meta', '2026.08', R, 220, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.72)',
+      align: 'right',
+      fontFamily: FONT_META,
+      bold: false,
+      fontSize: 22,
+    });
 
-    // ── 底部 25% 深墨绿排版板（与照片同色系协调）───────────
-    const panelY = Math.round(H * 0.75);
+    // Vertical Song in sky; column veil keeps contrast without outline.
+    const zh = makeRoleText(frameId, 'display', '旷野', M + 76, 340, RAMP_POSTER, {
+      color: bone,
+      fontSize: 128,
+      fontFamily: FONT_SONG,
+      bold: false,
+      writingMode: 'vertical',
+      lineHeight: 1.14,
+    });
+
+    // ── Mid photo breathes; Latin + verse live on the dark footer band ──
+    const panelY = Math.round(H * 0.72);
     const panel = makeVeil(frameId, {
       x: 0,
       y: panelY,
@@ -189,53 +158,62 @@ const posterFieldStack: BuiltinTemplate = {
       fill: '#14241C',
       name: '排版板',
     });
-    // 板顶发丝线（沙金 1px）—— 比索引带更克制高级
-    const topRule = makeLine(frameId, M, panelY + 24, W - M * 2, 0, {
-      stroke: 'rgba(217,164,65,0.5)',
+    const topRule = makeLine(frameId, M, panelY + 32, W - M * 2, 0, {
+      stroke: 'rgba(217,164,65,0.55)',
       strokeWidth: 1,
       name: '板顶线',
       locked: true,
     });
-    // 诗句 40px 文楷（行距 1.55 舒展）
+    const en = makeRoleText(frameId, 'meta', '\u653e\u7a7a\u4e00\u4e0b', M, panelY + 88, RAMP_POSTER, {
+      color: sand,
+      fontFamily: FONT_META,
+      bold: true,
+      fontSize: 28,
+    });
+    const enRule = makeLine(frameId, M, panelY + 118, 80, 0, {
+      stroke: 'rgba(217,164,65,0.7)',
+      strokeWidth: 1.5,
+      name: '对位线',
+      locked: true,
+    });
     const verse = makeRoleText(
       frameId,
       'serifQuote',
       '把脚步放慢\n云才会停在肩上',
       M,
-      panelY + 100,
+      panelY + 196,
       RAMP_POSTER,
-      { color: bone, fontSize: 40, lineHeight: 1.55, fontFamily: FONT_SONG },
+      { color: bone, fontSize: 36, lineHeight: 1.48, fontFamily: FONT_SONG },
     );
-    // 板内分隔细线 —— 贴近诗句下缘，形成紧凑"诗句块"（编辑式呼吸留白在中段）
-    const innerRule = makeLine(frameId, M, panelY + 180, W - M * 2, 0, {
-      stroke: 'rgba(255,248,236,0.18)',
+    const innerRule = makeLine(frameId, M, panelY + 300, W - M * 2, 0, {
+      stroke: 'rgba(255,248,236,0.16)',
       strokeWidth: 1,
       name: '板内线',
       locked: true,
     });
-    // 底部信息行（24px 全大写正字距，贴板底留白均衡）
-    const barL = makeRoleText(frameId, 'meta', 'P I C L A B   ·   W E E K E N D', M, panelY + 388, RAMP_POSTER, {
-      color: 'rgba(255,248,236,0.72)',
+    const barL = makeRoleText(frameId, 'meta', 'PicLab  \u00b7  \u5468\u672b', M, panelY + 416, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.7)',
       fontFamily: FONT_META,
-      fontSize: 24,
+      fontSize: 22,
     });
-    const barR = makeRoleText(frameId, 'caption', '田埂 · 晨雾 · 远峰', R, panelY + 388, RAMP_POSTER, {
-      color: 'rgba(255,248,236,0.62)',
+    const barR = makeRoleText(frameId, 'caption', '田埂 · 晨雾 · 远峰', R, panelY + 416, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.58)',
       align: 'right',
       fontFamily: FONT_FANG,
-      fontSize: 24,
+      fontSize: 22,
     });
 
     return finish(doc, frame, [
       bg,
       topVeil,
+      titleVeil,
       issue,
       date,
       zh,
-      en,
-      enRule,
       panel,
       topRule,
+      en,
+      enRule,
       verse,
       innerRule,
       barL,
@@ -248,7 +226,7 @@ const posterFieldStack: BuiltinTemplate = {
  * POSTER B — exhibition collage
  * Brief: gallery opening · job = "come see"
  * Palette: 摄影 field 60% · 奶油 panel 30% · 珊瑚 accent 10%
- * Type: 得意黑 title 92 / 小薇 fang 26 / Outfit meta 22 / Playfair EN
+ * Type: 得意黑 title 92 / 小薇 fang 26 / meta 刊头 22
  * Grid: 照片 72% 高出血 · 下方奶油排版板 28% · 左轴 56
  * Signature: 珊瑚索引带横跨照片下缘 + 竖排日期轴 + 单色排版板
  * ═══════════════════════════════════════════════════════════ */
@@ -266,10 +244,12 @@ const posterCollage: BuiltinTemplate = {
     const bone = '#F4F0E8';
     const coral = '#E85D4C';
     const photo = await loadTemplateAsset('architecture');
+    const detail = await loadTemplateAsset('concrete');
+    const kraft = await loadTemplateAsset('kraft');
     const { doc, frameId } = emptyDoc('展讯拼贴', 'poster');
     const frame = makeFrame(frameId, W, H, '海报', ink);
 
-    // ── field: photo 72% 高，底部奶油排版板衔接 ─────────────
+    // ── field: photo 68% + collage strip + kraft 排版板 ─────
     const field = makeVeil(frameId, {
       x: 0,
       y: 0,
@@ -278,38 +258,64 @@ const posterCollage: BuiltinTemplate = {
       fill: ink,
       name: '底场',
     });
-    const plate = makeImageInRect(frameId, assets, photo, 0, 0, W, Math.round(H * 0.72), {
+    const panelY = Math.round(H * 0.68);
+    const plate = makeImageInRect(frameId, assets, photo, 0, 0, W, panelY + 12, {
       name: '主图',
       locked: true,
+      focusX: 0.42,
+      focusY: 0.38,
     });
-    // 奶油排版板，顶部收进照片 8px 形成叠压感
-    const panelY = Math.round(H * 0.72) - 8;
+    // 斜切拼贴条：混凝土细节压在主图下缘，兑现「拼贴」承诺
+    const stripY = panelY - 120;
+    const stripFrame = makeShape(frameId, 'rect', {
+      x: W * 0.44 - 10,
+      y: stripY - 10,
+      width: W * 0.52 + 20,
+      height: 188,
+      fill: bone,
+      name: '拼贴衬',
+      locked: true,
+    });
+    stripFrame.transform = { ...stripFrame.transform, rotation: -4 };
+    const strip = makeImageInRect(frameId, assets, detail, W * 0.44, stripY, W * 0.52, 168, {
+      name: '拼贴条',
+      locked: true,
+      focusX: 0.6,
+      focusY: 0.45,
+    });
+    strip.transform = { ...strip.transform, rotation: -4 };
+
+    const kraftPlate = makeImageInRect(frameId, assets, kraft, 0, panelY, W, H - panelY, {
+      name: '纸纹',
+      locked: true,
+      opacity: 0.45,
+    });
     const panel = makeVeil(frameId, {
       x: 0,
       y: panelY,
       width: W,
       height: H - panelY,
-      fill: bone,
+      fill: 'rgba(244,240,232,0.82)',
       name: '排版板',
     });
-    // 珊瑚索引带横跨照片/板接缝 —— 唯一 accent
+    // 珊瑚斜切索引带 —— 唯一 accent
     const band = makeShape(frameId, 'rect', {
-      x: M,
-      y: Math.round(H * 0.72) - 16,
-      width: 216,
-      height: 32,
+      x: M - 8,
+      y: panelY - 18,
+      width: 248,
+      height: 36,
       fill: coral,
       name: '索引带',
       locked: true,
     });
+    band.transform = { ...band.transform, rotation: -2 };
 
-    // ── 照片上：竖排日期轴贴右，Playfair 展讯名贴左 ────────
     const when = rotateText(
       withHalo(
-        makeRoleText(frameId, 'latinSerif', 'AUG 16 — SEP 30', W - 56, 300, RAMP_POSTER, {
+        makeRoleText(frameId, 'meta', '8.16 — 9.30', W - 56, 280, RAMP_POSTER, {
           color: bone,
           fontSize: 26,
-          fontFamily: FONT_LATIN_SERIF,
+          fontFamily: FONT_META,
           align: 'center',
         }),
         'rgba(18,20,26,0.55)',
@@ -318,7 +324,7 @@ const posterCollage: BuiltinTemplate = {
       90,
     );
     const show = withHalo(
-      makeRoleText(frameId, 'meta', 'EXHIBITION  ·  NO.04', M, 96, RAMP_POSTER, {
+      makeRoleText(frameId, 'meta', '\u5c55\u8baf  \u00b7  \u7b2c 04 \u671f', M, 96, RAMP_POSTER, {
         color: bone,
         fontFamily: FONT_META,
         bold: true,
@@ -328,35 +334,41 @@ const posterCollage: BuiltinTemplate = {
       3,
     );
 
-    // ── 排版板：左轴排版，三行信息 ──────────────────────────
-    const title = makeRoleText(frameId, 'display', '光影入室', M, panelY + 176, RAMP_POSTER, {
+    const title = makeRoleText(frameId, 'display', '光影入室', M, panelY + 148, RAMP_POSTER, {
       color: ink,
-      fontSize: 92,
+      fontSize: 88,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(
-      frameId,
-      'fang',
-      '城市更新 · 空间叙事联展',
-      M,
-      panelY + 316,
-      RAMP_POSTER,
-      { color: 'rgba(18,20,26,0.68)', fontFamily: FONT_FANG, fontSize: 26 },
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'fang', '城市更新 · 空间叙事联展', M, 0, RAMP_POSTER, {
+        color: 'rgba(18,20,26,0.68)',
+        fontFamily: FONT_FANG,
+        fontSize: 26,
+      }),
+      36,
     );
-    const foot = makeRoleText(
-      frameId,
-      'caption',
-      '免费预约  ·  二楼展厅  ·  SAT–SUN',
-      M,
-      H - 112,
-      RAMP_POSTER,
-      { color: 'rgba(18,20,26,0.58)', fontFamily: FONT_META, fontSize: 20 },
+    const foot = placeTextBelow(
+      sub,
+      makeRoleText(
+        frameId,
+        'caption',
+        '\u514d\u8d39\u9884\u7ea6  \u00b7  \u4e8c\u697c\u5c55\u5385  \u00b7  \u5468\u516d\u65e5',
+        M,
+        0,
+        RAMP_POSTER,
+        { color: 'rgba(18,20,26,0.58)', fontFamily: FONT_META, fontSize: 20 },
+      ),
+      48,
     );
 
     return finish(doc, frame, [
       field,
       plate,
+      stripFrame,
+      strip,
+      kraftPlate,
       panel,
       band,
       when,
@@ -372,8 +384,8 @@ const posterCollage: BuiltinTemplate = {
  * CARD A — portrait atelier (dual page)
  * Brief: designer business card · job = "who & how"
  * Palette: 深褐 panel 30% · 米纸 field 60% · 朱红 accent 10%
- * Type: 得意黑 name 72 / 马善政 昭 96 / Outfit meta 15 / Playfair EN
- * Grid: 左 360 深色栏（肖像+职衔） · 右 690 米纸（姓名+联系）
+ * Type: 宋体竖排姓名 72 / 马善政「昭」112 / meta 职衔 14
+ * Grid: 左 360 深色栏（肖像+职衔） · 右 米纸（姓名+联系）
  * Signature: 椭圆肖像 + 竖排姓名 + 肖像环细线 + 背面朱印
  * ═══════════════════════════════════════════════════════════ */
 const cardPortraitStrip: BuiltinTemplate = {
@@ -389,8 +401,24 @@ const cardPortraitStrip: BuiltinTemplate = {
     const paper = '#F7F2EA';
     const accent = '#8B2E2E';
     const photo = await loadTemplateAsset('portrait');
+    const kraft = await loadTemplateAsset('kraft');
     const { doc, frameId } = emptyDoc('肖像名片', 'card');
     const frame = makeFrame(frameId, W, H, '正面', paper);
+
+    // ── 右：牛皮纸纹米纸场（对齐朱印名片的纸材语气）────────
+    const paperTex = makeImageInRect(frameId, assets, kraft, 360, 0, W - 360, H, {
+      name: '纸纹',
+      locked: true,
+      opacity: 0.32,
+    });
+    const paperVeil = makeVeil(frameId, {
+      x: 360,
+      y: 0,
+      width: W - 360,
+      height: H,
+      fill: 'rgba(247,242,234,0.82)',
+      name: '纸场',
+    });
 
     // ── 左：深褐侧栏 360px（30%）───────────────────────────
     const band = makeVeil(frameId, {
@@ -401,13 +429,13 @@ const cardPortraitStrip: BuiltinTemplate = {
       fill: ink,
       name: '侧栏',
     });
-    // 椭圆肖像 60px 边距，下方职衔
     const face = makeImageInRect(frameId, assets, photo, 60, 72, 240, 320, {
       name: '肖像',
       mask: 'ellipse',
       locked: true,
+      focusX: 0.5,
+      focusY: 0.32,
     });
-    // 细肖像环——层次而非描边
     const ring = makeShape(frameId, 'ellipse', {
       x: 50,
       y: 62,
@@ -418,15 +446,13 @@ const cardPortraitStrip: BuiltinTemplate = {
       strokeWidth: 1.5,
       name: '肖像环',
     });
-    const role = makeRoleText(frameId, 'meta', 'ART DIRECTOR', 60, 464, RAMP_CARD, {
+    const role = makeRoleText(frameId, 'meta', '\u827a\u672f\u603b\u76d1', 60, 464, RAMP_CARD, {
       color: 'rgba(247,242,234,0.72)',
       fontFamily: FONT_META,
       fontSize: 14,
       bold: true,
     });
 
-    // ── 右：米纸场，姓名竖排 + 英文竖排 + 联系 ─────────────
-    // 姓名 72px（主标题），英文 20px 竖排作副轴
     const nameV = makeRoleText(frameId, 'display', '林昭', 452, 96, RAMP_CARD, {
       color: ink,
       fontSize: 72,
@@ -435,10 +461,11 @@ const cardPortraitStrip: BuiltinTemplate = {
       writingMode: 'vertical',
       align: 'left',
     });
-    const en = makeRoleText(frameId, 'latinSerif', 'LIN ZHAO', 560, 120, RAMP_CARD, {
+    const en = makeRoleText(frameId, 'meta', '\u89c6\u89c9\u5de5\u4f5c\u5ba4', 560, 120, RAMP_CARD, {
       color: accent,
-      fontSize: 20,
-      fontFamily: FONT_LATIN_SERIF,
+      fontSize: 18,
+      fontFamily: FONT_META,
+      bold: true,
       writingMode: 'vertical',
     });
     const line = makeLine(frameId, 452, 348, 120, 0, {
@@ -457,9 +484,9 @@ const cardPortraitStrip: BuiltinTemplate = {
       { color: ink, fontSize: 17, lineHeight: 1.55, fontFamily: FONT_META },
     );
 
-    finish(doc, frame, [band, face, ring, role, nameV, en, line, contact]);
+    finish(doc, frame, [paperTex, paperVeil, band, face, ring, role, nameV, en, line, contact]);
 
-    // ── 背面：深褐底 + 米纸内卡 + 朱印 ─────────────────────
+    // ── 背面：深褐底 + 牛皮纸内卡 + 朱印 ───────────────────
     const { frameId: backId } = addPageWithFrame(doc, {
       name: '背面',
       width: W,
@@ -468,12 +495,17 @@ const cardPortraitStrip: BuiltinTemplate = {
       activate: false,
     });
     const back = doc.nodes[backId] as FrameNode;
+    const backTex = makeImageInRect(backId, assets, kraft, 40, 40, W - 80, H - 80, {
+      name: '背纸纹',
+      locked: true,
+      opacity: 0.36,
+    });
     const backPaper = makeVeil(backId, {
       x: 40,
       y: 40,
       width: W - 80,
       height: H - 80,
-      fill: paper,
+      fill: 'rgba(247,242,234,0.84)',
       name: '内卡',
     });
     const mark = makeRoleText(backId, 'script', '昭', W / 2, H / 2 - 44, RAMP_CARD, {
@@ -494,7 +526,7 @@ const cardPortraitStrip: BuiltinTemplate = {
       fontFamily: FONT_META,
       fontSize: 16,
     });
-    attach(back, [backPaper.id, mark.id, backLine.id, url.id]);
+    attach(back, [backTex.id, backPaper.id, mark.id, backLine.id, url.id]);
     put(doc, [back, backPaper, mark, backLine, url]);
     doc.activePageId = doc.pages[0]!.id;
     return doc;
@@ -577,7 +609,7 @@ const cardSeal: BuiltinTemplate = {
     const meta = makeRoleText(
       frameId,
       'meta',
-      'WECHAT  shenyan.print\nMAIL  hi@shenyan.design',
+      '\u5fae\u4fe1  shenyan.print\n\u90ae\u7bb1  hi@shenyan.design',
       90,
       384,
       RAMP_CARD,
@@ -609,83 +641,137 @@ const adPriceSplit: BuiltinTemplate = {
     const ink = '#14110E';
     const cream = '#FFF6E8';
     const photo = await loadTemplateAsset('food');
+    const kraft = await loadTemplateAsset('kraft');
     const { doc, frameId } = emptyDoc('分屏巨价', 'ad');
     const frame = makeFrame(frameId, W, H, '广告', ink);
 
-    // ── field: 照片占上部 52% 出血 ──────────────────────────
-    const photoBand = makeImageInRect(frameId, assets, photo, 0, 0, W, Math.round(H * 0.52), {
+    const photoH = Math.round(H * 0.52);
+    const photoBand = makeImageInRect(frameId, assets, photo, 0, 0, W, photoH, {
       name: '美食',
       locked: true,
+      focusX: 0.48,
+      focusY: 0.42,
+    });
+    // Soft bridge so the hard 52/48 split reads as one composition
+    const bridge = makeVeil(frameId, {
+      x: 0,
+      y: photoH - 72,
+      width: W,
+      height: 96,
+      fill: 'linear-gradient(180deg, rgba(20,17,14,0) 0%, rgba(20,17,14,0.45) 55%, rgba(255,246,232,0.95) 100%)',
+      name: '接缝晕',
     });
 
-    // ── 巨价压住照片下缘（白字 + halo，可读性描边）──────────
     const eyebrow = withHalo(
-      makeRoleText(frameId, 'meta', 'WEEKEND SET', M, 96, RAMP_SQUARE, {
+      makeRoleText(frameId, 'meta', '\u5468\u672b\u5957\u9910', M, 72, RAMP_SQUARE, {
         color: cream,
         fontFamily: FONT_META,
         bold: true,
         fontSize: 22,
+        name: '刊头',
       }),
       'rgba(20,17,14,0.55)',
       3,
     );
-    const num = condenseText(
+    const num = placeTextBelow(
+      eyebrow,
+      condenseText(
+        withHalo(
+          makeRoleText(frameId, 'latinDisplay', '128', M, 0, RAMP_SQUARE, {
+            color: cream,
+            fontSize: 168,
+            fontFamily: FONT_LATIN_DISPLAY,
+            bold: true,
+            name: '巨价',
+          }),
+          'rgba(20,17,14,0.5)',
+          6,
+        ),
+        0.88,
+      ),
+      52,
+    );
+    const unit = placeTextBelow(
+      num,
       withHalo(
-        makeRoleText(frameId, 'latinDisplay', '128', M, 216, RAMP_SQUARE, {
+        makeRoleText(frameId, 'caption', '元起  ·  含软饮', M + 4, 0, RAMP_SQUARE, {
           color: cream,
-          fontSize: 184,
-          fontFamily: FONT_LATIN_DISPLAY,
-          bold: true,
+          fontFamily: FONT_FANG,
+          fontSize: 24,
+          name: '价注',
         }),
         'rgba(20,17,14,0.5)',
-        6,
+        3,
       ),
-      0.88,
-    );
-    const unit = withHalo(
-      makeRoleText(frameId, 'caption', '元起  ·  含软饮', M + 4, 428, RAMP_SQUARE, {
-        color: cream,
-        fontFamily: FONT_FANG,
-        fontSize: 24,
-      }),
-      'rgba(20,17,14,0.5)',
-      3,
+      18,
     );
 
-    // ── 奶油价区承接 48% ────────────────────────────────────
+    const kraftPlate = makeImageInRect(frameId, assets, kraft, 0, photoH, W, H - photoH, {
+      name: '价区纸纹',
+      locked: true,
+      opacity: 0.48,
+    });
     const panel = makeVeil(frameId, {
       x: 0,
-      y: Math.round(H * 0.52),
+      y: photoH,
       width: W,
-      height: H - Math.round(H * 0.52),
-      fill: cream,
+      height: H - photoH,
+      fill: 'rgba(255,246,232,0.78)',
       name: '价区',
     });
-    const title = makeRoleText(frameId, 'display', '双人餐', M, Math.round(H * 0.62), RAMP_SQUARE, {
+    const title = makeRoleText(frameId, 'display', '周末双人餐', M, Math.round(H * 0.62), RAMP_SQUARE, {
       color: ink,
-      fontSize: 60,
+      fontSize: 56,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    // CTA 按钮是唯一强调动作（深褐钮 + 米色字）
+    const support = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'fang', '时令轻食  ·  含两杯软饮', M, 0, RAMP_SQUARE, {
+        color: 'rgba(20,17,14,0.55)',
+        fontFamily: FONT_FANG,
+        fontSize: 24,
+      }),
+      28,
+    );
     const cta = makeShape(frameId, 'roundRect', {
       x: M,
-      y: Math.round(H * 0.78),
-      width: 264,
-      height: 72,
+      y: Math.max(Math.round(H * 0.84), textBottom(support) + 36),
+      width: 248,
+      height: 64,
       fill: ink,
-      cornerRadius: 8,
+      cornerRadius: 6,
       name: '按钮',
     });
-    const ctaT = makeRoleText(frameId, 'meta', '立即预订', M + 132, Math.round(H * 0.78) + 40, RAMP_SQUARE, {
-      color: cream,
-      align: 'center',
-      fontFamily: FONT_META,
-      bold: true,
-      fontSize: 22,
-    });
+    const ctaT = makeRoleText(
+      frameId,
+      'meta',
+      '立即预订',
+      M + 124,
+      cta.transform.y + 32,
+      RAMP_SQUARE,
+      {
+        color: cream,
+        align: 'center',
+        fontFamily: FONT_META,
+        bold: true,
+        fontSize: 20,
+      },
+    );
 
-    return finish(doc, frame, [photoBand, eyebrow, num, unit, panel, title, cta, ctaT]);
+    return finish(doc, frame, [
+      photoBand,
+      bridge,
+      kraftPlate,
+      panel,
+      eyebrow,
+      num,
+      unit,
+      title,
+      support,
+      cta,
+      ctaT,
+    ]);
   },
 };
 
@@ -693,14 +779,14 @@ const adPriceSplit: BuiltinTemplate = {
  * AD B — material corner
  * Brief: stone texture homeware · job = "touch it"
  * Palette: 石材 field 60% · 深罩 30% · 沙金 accent 10%
- * Type: Playfair brand 30 / 得意黑 title 76 / 小薇 sub 26 / Mono SKU 26
+ * Type: meta 品牌 28 / 得意黑 title 76 / 小薇 sub 26 / meta 编号 24
  * Grid: 右上角饰方盘 · 左下信息左轴 64
  * Signature: 沙金角盘 + 左信息块（无抢戏 CTA）
  * ═══════════════════════════════════════════════════════════ */
 const adTexture: BuiltinTemplate = {
   id: 'builtin-ad-texture',
   name: '材质角饰 · 广告',
-  description: '石材质感全场 + 角标 SKU · 克制促销',
+  description: '石材质感全场 + 角标编号 · 克制促销',
   sceneId: 'ad',
   tags: ['摄影'],
   build: async ({ assets }) => {
@@ -713,54 +799,74 @@ const adTexture: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('材质角饰', 'ad');
     const frame = makeFrame(frameId, W, H, '广告', ink);
 
+    const fabric = await loadTemplateAsset('fabric');
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '石材',
       locked: true,
+      focusX: 0.55,
+      focusY: 0.42,
     });
-    // bottom veil kept slim — photo stays the star
+    // Gradient shade — not a hard slab
     const shade = makeVeil(frameId, {
       x: 0,
-      y: H * 0.66,
+      y: H * 0.58,
       width: W,
-      height: H * 0.34,
-      fill: 'rgba(10,12,16,0.72)',
+      height: H * 0.42,
+      fill: 'linear-gradient(180deg, rgba(10,12,16,0) 0%, rgba(10,12,16,0.55) 38%, rgba(10,12,16,0.86) 100%)',
       name: '下罩',
+    });
+    // Material corner — fabric texture under sand wash (not a flat fill)
+    const chipTex = makeImageInRect(frameId, assets, fabric, W - 232, 48, 172, 172, {
+      name: '角饰纹',
+      locked: true,
+      opacity: 0.55,
+      focusX: 0.4,
+      focusY: 0.35,
     });
     const chip = makeShape(frameId, 'rect', {
       x: W - 232,
       y: 48,
       width: 172,
       height: 172,
-      fill: accent,
+      fill: 'rgba(212,165,116,0.78)',
       name: '角饰',
       locked: true,
     });
-    const sku = makeRoleText(frameId, 'meta', 'SKU\n04', W - 146, 106, RAMP_SQUARE, {
+    const sku = makeRoleText(frameId, 'meta', '\u7f16\u53f7\n04', W - 146, 106, RAMP_SQUARE, {
       color: ink,
       align: 'center',
-      fontFamily: FONT_MONO,
+      fontFamily: FONT_META,
       bold: true,
-      fontSize: 26,
+      fontSize: 24,
       lineHeight: 1.25,
     });
-    const brand = makeRoleText(frameId, 'latinSerif', 'ATELIER RAW', 64, 740, RAMP_SQUARE, {
+    const brand = makeRoleText(frameId, 'meta', '\u539f\u6599\u5de5\u574a', 64, 740, RAMP_SQUARE, {
       color: accent,
-      fontFamily: FONT_LATIN_SERIF,
-      fontSize: 30,
-    });
-    const title = makeRoleText(frameId, 'display', '触感系列', 64, 836, RAMP_SQUARE, {
-      color: bone,
-      fontSize: 76,
-      fontFamily: FONT_HEI,
+      fontFamily: FONT_META,
       bold: true,
+      fontSize: 28,
     });
-    const sub = makeRoleText(frameId, 'fang', '天然纹理  ·  限量配色', 64, 940, RAMP_SQUARE, {
-      color: 'rgba(242,238,230,0.72)',
-      fontFamily: FONT_FANG,
-      fontSize: 26,
-    });
+    const title = placeTextBelow(
+      brand,
+      makeRoleText(frameId, 'display', '触感系列', 64, 0, RAMP_SQUARE, {
+        color: bone,
+        fontSize: 76,
+        fontFamily: FONT_HEI,
+        bold: true,
+      }),
+      36,
+    );
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'fang', '天然纹理  ·  限量配色', 64, 0, RAMP_SQUARE, {
+        color: 'rgba(242,238,230,0.72)',
+        fontFamily: FONT_FANG,
+        fontSize: 26,
+      }),
+      32,
+    );
 
-    return finish(doc, frame, [bg, shade, chip, sku, brand, title, sub]);
+    return finish(doc, frame, [bg, shade, chipTex, chip, sku, brand, title, sub]);
   },
 };
 
@@ -786,60 +892,56 @@ const socialQuoteCover: BuiltinTemplate = {
     const gold = '#E8C56A';
     const photo = await loadTemplateAsset('neon');
     const { doc, frameId } = emptyDoc('金句夜城', 'social');
-    const frame = makeFrame(frameId, W, H, '方图', '#0A0810');
+    const frame = makeFrame(frameId, W, H, '方图', ink);
 
-    // photo occupies right 56%, text lives on an ink field left 44%
+    const splitX = Math.round(W * 0.44);
+    // Soft ink field — gradient edge into the photo instead of a hard slab
     const field = makeVeil(frameId, {
       x: 0,
       y: 0,
-      width: Math.round(W * 0.44),
+      width: splitX + 48,
       height: H,
-      fill: ink,
+      fill: 'linear-gradient(90deg, rgba(11,9,16,1) 0%, rgba(11,9,16,0.96) 72%, rgba(11,9,16,0) 100%)',
       name: '字场',
     });
-    const plate = makeImageInRect(
-      frameId,
-      assets,
-      photo,
-      Math.round(W * 0.44),
-      0,
-      Math.round(W * 0.56),
-      H,
-      { name: '夜城', locked: true },
-    );
-    const hair = makeLine(frameId, Math.round(W * 0.44), 0, 0, H, {
+    const plate = makeImageInRect(frameId, assets, photo, splitX, 0, W - splitX, H, {
+      name: '夜城',
+      locked: true,
+      focusX: 0.55,
+      focusY: 0.4,
+    });
+    const hair = makeLine(frameId, splitX, 72, 0, H - 144, {
       stroke: gold,
       strokeWidth: 2,
       name: '分线',
       locked: true,
     });
 
-    // reading path: mark (120) → quote (48) → credit (20)
-    const issue = makeRoleText(frameId, 'meta', 'NIGHT NOTE  ·  03', 56, 76, RAMP_SQUARE, {
+    const issue = makeRoleText(frameId, 'meta', '\u591c\u57ce\u91d1\u53e5  \u00b7  03', 56, 76, RAMP_SQUARE, {
       color: gold,
       fontFamily: FONT_META,
       bold: true,
       fontSize: 20,
     });
-    const mark = makeRoleText(frameId, 'script', '夜', 56, 224, RAMP_SQUARE, {
-      color: gold,
-      fontSize: 120,
-      align: 'left',
-      fontFamily: FONT_XING,
-    });
-    const quote = makeRoleText(
-      frameId,
-      'serifQuote',
-      '灯光把城市\n变成一张\n旧照片',
-      56,
-      448,
-      RAMP_SQUARE,
-      {
+    const mark = placeTextBelow(
+      issue,
+      makeRoleText(frameId, 'script', '夜', 56, 0, RAMP_SQUARE, {
+        color: gold,
+        fontSize: 120,
+        align: 'left',
+        fontFamily: FONT_XING,
+      }),
+      48,
+    );
+    const quote = placeTextBelow(
+      mark,
+      makeRoleText(frameId, 'serifQuote', '灯光把城市\n变成一张\n旧照片', 56, 0, RAMP_SQUARE, {
         color: bone,
         fontSize: 48,
         lineHeight: 1.5,
         fontFamily: FONT_SONG,
-      },
+      }),
+      40,
     );
     const credit = makeRoleText(frameId, 'caption', '夜记 · 城市随笔', 56, 884, RAMP_SQUARE, {
       color: 'rgba(255,246,232,0.55)',
@@ -847,7 +949,7 @@ const socialQuoteCover: BuiltinTemplate = {
       fontSize: 20,
     });
 
-    return finish(doc, frame, [field, plate, hair, issue, mark, quote, credit]);
+    return finish(doc, frame, [plate, field, hair, issue, mark, quote, credit]);
   },
 };
 
@@ -855,9 +957,9 @@ const socialQuoteCover: BuiltinTemplate = {
  * SOCIAL B — open house announce
  * Brief: studio open house · job = "save the date"
  * Palette: 静物照片 50% · 左罩 40% · 珊瑚日期带 10%
- * Type: Bebas date 128 / Bebas EN 64 / 小薇 caption 22 / Outfit meta 20
+ * Type: 黑体日期 128 / 黑体主标 72 / 小薇 caption 22 / meta 刊头 24
  * Grid: 右 240 日期带 · 左 62% 文字块 · 左轴 48
- * Signature: 珊瑚竖日期带 + EN 双行标题 + 珊瑚强调词
+ * Signature: 珊瑚竖日期带 + 中文双行标题 + 珊瑚地点
  * ═══════════════════════════════════════════════════════════ */
 const socialAnnounce: BuiltinTemplate = {
   id: 'builtin-social-announce',
@@ -869,36 +971,43 @@ const socialAnnounce: BuiltinTemplate = {
     const W = 1080;
     const H = 1080;
     const bone = '#FFF8F0';
-    const coral = '#E85D4C';
+    const coral = '#C45C45';
     const photo = await loadTemplateAsset('still');
     const { doc, frameId } = emptyDoc('活动角饰', 'social');
     const frame = makeFrame(frameId, W, H, '方图', '#120E0C');
 
+    const kraft = await loadTemplateAsset('kraft');
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '静物',
       locked: true,
+      focusX: 0.55,
+      focusY: 0.4,
     });
-    // slim veil only behind the type — not a full bottom band
     const veil = makeVeil(frameId, {
       x: 0,
       y: 0,
-      width: Math.round(W * 0.62),
+      width: Math.round(W * 0.64),
       height: H,
-      fill: 'rgba(8,6,4,0.62)',
+      fill: 'linear-gradient(90deg, rgba(8,6,4,0.78) 0%, rgba(8,6,4,0.42) 70%, rgba(8,6,4,0) 100%)',
       name: '左罩',
     });
 
-    // right vertical date band
+    // Date band with kraft grain under coral wash — less flat chrome
+    const bandTex = makeImageInRect(frameId, assets, kraft, W - 240, 0, 240, H, {
+      name: '日期带纹',
+      locked: true,
+      opacity: 0.28,
+    });
     const band = makeShape(frameId, 'rect', {
       x: W - 240,
       y: 0,
       width: 240,
       height: H,
-      fill: coral,
+      fill: 'rgba(196,92,69,0.9)',
       name: '日期带',
       locked: true,
     });
-    const month = makeRoleText(frameId, 'meta', 'AUG', W - 120, 96, RAMP_SQUARE, {
+    const month = makeRoleText(frameId, 'meta', '\u516b\u6708', W - 120, 96, RAMP_SQUARE, {
       color: bone,
       align: 'center',
       fontSize: 22,
@@ -906,15 +1015,16 @@ const socialAnnounce: BuiltinTemplate = {
       bold: true,
     });
     const day = condenseText(
-      makeRoleText(frameId, 'latinDisplay', '16', W - 120, 200, RAMP_SQUARE, {
+      makeRoleText(frameId, 'display', '16', W - 120, 200, RAMP_SQUARE, {
         color: bone,
         align: 'center',
         fontSize: 128,
-        fontFamily: FONT_LATIN_DISPLAY,
+        fontFamily: FONT_HEI,
+        bold: true,
       }),
       0.86,
     );
-    const time = makeRoleText(frameId, 'meta', 'SAT\n14:00', W - 120, 760, RAMP_SQUARE, {
+    const time = makeRoleText(frameId, 'meta', '\u5468\u516d\n14:00', W - 120, 760, RAMP_SQUARE, {
       color: bone,
       align: 'center',
       fontFamily: FONT_META,
@@ -923,45 +1033,47 @@ const socialAnnounce: BuiltinTemplate = {
       lineHeight: 1.5,
     });
 
-    // EN headline + coral accent word — no stroke on solid field
-    const en = condenseText(
-      makeRoleText(frameId, 'latinDisplay', 'OPEN HOUSE', 48, 640, RAMP_SQUARE, {
-        color: bone,
-        fontSize: 64,
-        fontFamily: FONT_LATIN_DISPLAY,
-      }),
-      0.76,
-    );
-    const zh = makeRoleText(frameId, 'display', '开放日', 48, 748, RAMP_SQUARE, {
-      color: coral,
-      fontSize: 64,
-      fontFamily: FONT_HEI,
+    const en = makeRoleText(frameId, 'meta', '\u5de5\u4f5c\u5ba4\u9080\u8bf7', 48, 620, RAMP_SQUARE, {
+      color: 'rgba(255,248,240,0.78)',
+      fontSize: 24,
+      fontFamily: FONT_META,
       bold: true,
     });
-    const where = makeRoleText(
-      frameId,
-      'caption',
-      '二楼展厅  ·  免费入场',
-      48,
-      920,
-      RAMP_SQUARE,
-      { color: 'rgba(255,248,240,0.8)', fontFamily: FONT_FANG, fontSize: 22 },
+    const zh = placeTextBelow(
+      en,
+      makeRoleText(frameId, 'display', '开放日', 48, 0, RAMP_SQUARE, {
+        color: bone,
+        fontSize: 72,
+        fontFamily: FONT_HEI,
+        bold: true,
+      }),
+      28,
+    );
+    const where = placeTextBelow(
+      zh,
+      makeRoleText(frameId, 'caption', '二楼展厅  ·  免费入场', 48, 0, RAMP_SQUARE, {
+        color: coral,
+        fontFamily: FONT_FANG,
+        fontSize: 22,
+      }),
+      36,
     );
 
-    return finish(doc, frame, [bg, veil, band, month, day, time, en, zh, where]);
+    return finish(doc, frame, [bg, veil, bandTex, band, month, day, time, en, zh, where]);
   },
 };
 
 /* ═══════════════════════════════════════════════════════════
- * WECHAT A — headline photo (left-safe)
+ * WECHAT A — headline photo (full-bleed + left type field)
  * Brief: wechat headline · job = "swipe stops here"
- * Signature: photo right bleed + text left on ink field (safe side)
+ * Format: ~2.35:1 (1800×766) · Chinese-first · one focus
+ * Signature: forest full-bleed + left ink veil + lemon seam + Hei title
  * Asset: forest · Export hint 900×383
  * ═══════════════════════════════════════════════════════════ */
 const wechatHeadlinePhoto: BuiltinTemplate = {
   id: 'builtin-wechat-headline-photo',
   name: '头条 · 摄影横幅',
-  description: '摄影出血 + 左侧信息场 · 安全区不遮挡',
+  description: '全出血摄影 + 左侧字场 · 公众号头条比例',
   sceneId: 'wechatCover',
   tags: ['摄影', '编辑'],
   build: async ({ assets }) => {
@@ -969,143 +1081,251 @@ const wechatHeadlinePhoto: BuiltinTemplate = {
     const H = 766;
     const bone = '#FFF8EC';
     const lemon = '#FFE566';
+    const ink = '#0A1610';
     const photo = await loadTemplateAsset('forest');
     const { doc, frameId } = emptyDoc('头条摄影', 'wechatCover');
-    const frame = makeFrame(frameId, W, H, '头条', '#0A1610');
+    const frame = makeFrame(frameId, W, H, '头条', ink);
 
-    // photo bleeds right 58%, safe text zone left
-    const bg = makeImageInRect(frameId, assets, photo, Math.round(W * 0.42), 0, Math.round(W * 0.58), H, {
+    // Full-bleed cover; bias right so light shafts sit in the photo half.
+    const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '风景',
       locked: true,
+      focusX: 0.68,
+      focusY: 0.4,
     });
+    // Soft left type field — one composition, not a hard split slab.
     const field = makeVeil(frameId, {
       x: 0,
       y: 0,
-      width: Math.round(W * 0.42),
+      width: Math.round(W * 0.48),
       height: H,
-      fill: '#0E1C14',
-      name: '字场',
-    });
-    const seam = makeShape(frameId, 'rect', {
-      x: Math.round(W * 0.42) - 6,
-      y: 0,
-      width: 6,
-      height: H,
-      fill: lemon,
-      name: '分线',
+      fill: 'linear-gradient(90deg, rgba(6,14,10,0.96) 0%, rgba(6,14,10,0.82) 48%, rgba(6,14,10,0.28) 78%, rgba(6,14,10,0) 100%)',
+      name: '字场晕',
     });
 
-    const col = makeRoleText(frameId, 'meta', '深度  ·  周末', 96, 120, RAMP_WECHAT, {
-      color: lemon,
-      align: 'left',
-      fontFamily: FONT_META,
-      bold: true,
-      fontSize: 24,
-    });
-    const title = makeRoleText(frameId, 'display', '把风景\n写成标题', 96, 240, RAMP_WECHAT, {
+    // Stack with measured gaps — text anchors are middle-baseline.
+    const colX = 118;
+    const title = makeRoleText(frameId, 'display', '把风景\n写成标题', colX, Math.round(H * 0.44), RAMP_WECHAT, {
       color: bone,
       align: 'left',
-      fontSize: 76,
-      lineHeight: 1.2,
+      fontSize: 88,
+      lineHeight: 1.08,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(frameId, 'fang', '公众号头条封面', 96, H - 120, RAMP_WECHAT, {
-      color: 'rgba(255,248,236,0.75)',
-      align: 'left',
-      fontFamily: FONT_FANG,
-      fontSize: 24,
+    const col = placeTextAbove(
+      title,
+      makeRoleText(frameId, 'meta', '深度专栏  ·  周末', colX, 0, RAMP_WECHAT, {
+        color: lemon,
+        align: 'left',
+        fontFamily: FONT_META,
+        bold: true,
+        fontSize: 28,
+      }),
+      48,
+    );
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'fang', '公众号头条  ·  一屏停住', colX, 0, RAMP_WECHAT, {
+        color: 'rgba(255,248,236,0.78)',
+        align: 'left',
+        fontFamily: FONT_FANG,
+        fontSize: 26,
+      }),
+      44,
+    );
+    const ruleY = Math.round((textBottom(title) + textTop(sub)) / 2);
+    const rule = makeLine(frameId, colX, ruleY, 120, 0, {
+      stroke: 'rgba(255,229,102,0.65)',
+      strokeWidth: 2,
+      name: '短线',
+      locked: true,
+    });
+    const seam = makeShape(frameId, 'rect', {
+      x: 78,
+      y: Math.round(textTop(col) - 8),
+      width: 7,
+      height: Math.round(textBottom(sub) - textTop(col) + 16),
+      fill: lemon,
+      name: '竖标',
     });
 
-    return finish(doc, frame, [bg, field, seam, col, title, sub]);
+    return finish(doc, frame, [bg, field, seam, col, title, rule, sub]);
   },
 };
 
 /* ═══════════════════════════════════════════════════════════
  * WECHAT B — editorial color blocks
  * Brief: opinion column · job = "one clear point"
- * Palette: 深绿 field 60% · 墨绿左场 30% · 金色 accent 10%
- * Type: 马善政 读 168 / 得意黑 title 60 / Outfit col 26 / 小薇 foot 24
- * Grid: 左 40% 深色字场 · 右 60% 浅字场 · 金线分界
- * Signature: 金色衬底"读"字（低饱和）+ 右区左轴排版
+ * Palette: 墨绿底 70% · 金标 10% · 骨色字 20%
+ * Signature: asymmetric rail + authored title lockup (not a sparse slab)
  * ═══════════════════════════════════════════════════════════ */
 const wechatHeadlineBlocks: BuiltinTemplate = {
   id: 'builtin-wechat-headline-blocks',
   name: '头条 · 色块编辑',
-  description: '色块分区 + 栏目名 + 主标题',
+  description: '色块分区 + 栏目名 + 主标题 · 公众号头条比例',
   sceneId: 'wechatCover',
   tags: ['编辑', '极简'],
   build: async () => {
     const W = 1800;
     const H = 766;
-    const ink = '#FFF8EC';
-    const field = '#14281C';
+    const bone = '#FFF8EC';
+    const field = '#163022';
+    const deep = '#0A1610';
     const accent = '#C9A227';
+    const railW = Math.round(W * 0.22);
     const { doc, frameId } = emptyDoc('头条色块', 'wechatCover');
     const frame = makeFrame(frameId, W, H, '头条', field);
 
-    // left 40% deep ink field, right 60% field, thin gold seam
     const left = makeVeil(frameId, {
       x: 0,
       y: 0,
-      width: Math.round(W * 0.4),
+      width: railW,
       height: H,
-      fill: '#0C1A10',
+      fill: deep,
       name: '左色场',
     });
     const bar = makeVeil(frameId, {
-      x: Math.round(W * 0.4),
+      x: railW,
       y: 0,
       width: 8,
       height: H,
       fill: accent,
       name: '金线',
     });
-    // 衬底大字：马善政单字，低饱和金，左场中上
-    const big = makeRoleText(frameId, 'script', '读', Math.round(W * 0.2), H * 0.42, RAMP_WECHAT, {
+    // Rail volume: folio + readable 「读」 mark (secondary, not competing).
+    const folio = makeRoleText(frameId, 'meta', 'VOL. 08', Math.round(railW / 2), Math.round(H * 0.12), RAMP_WECHAT, {
+      color: 'rgba(201,162,39,0.88)',
+      align: 'center',
+      fontFamily: FONT_META,
+      bold: true,
+      fontSize: 26,
+    });
+    const mark = makeRoleText(frameId, 'display', '读', Math.round(railW / 2), Math.round(H * 0.56), RAMP_WECHAT, {
       color: 'rgba(201,162,39,0.42)',
       align: 'center',
-      fontSize: 168,
-      fontFamily: FONT_KAI,
+      fontSize: 180,
+      fontFamily: FONT_HEI,
+      bold: true,
     });
-    // right field: left-aligned on one axis
-    const col = makeRoleText(
-      frameId,
-      'meta',
-      '栏目 · 深度',
-      Math.round(W * 0.48),
-      H * 0.28,
-      RAMP_WECHAT,
-      { color: accent, fontFamily: FONT_META, bold: true, fontSize: 26 },
-    );
-    const title = makeRoleText(
-      frameId,
-      'display',
-      '一屏讲清一件事',
-      Math.round(W * 0.48),
-      H * 0.48,
-      RAMP_WECHAT,
-      { color: ink, fontSize: 64, fontFamily: FONT_HEI, bold: true },
-    );
-    const foot = makeRoleText(
-      frameId,
-      'caption',
-      '阅读原文  ·  收藏本篇',
-      Math.round(W * 0.48),
-      H * 0.68,
-      RAMP_WECHAT,
-      { color: 'rgba(255,248,236,0.65)', fontFamily: FONT_FANG, fontSize: 24 },
-    );
+    mark.locked = true;
 
-    return finish(doc, frame, [left, bar, big, col, title, foot]);
+    // Authored stage: corner ticks + centered lockup + quiet folio plate.
+    const stageX = railW + 8;
+    const stageW = W - stageX;
+    const colX = stageX + Math.round(stageW * 0.1);
+    const tick = 36;
+    const tickStroke = 'rgba(201,162,39,0.72)';
+    const corners = [
+      makeLine(frameId, colX, Math.round(H * 0.16), tick, 0, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-上左横',
+        locked: true,
+      }),
+      makeLine(frameId, colX, Math.round(H * 0.16), 0, tick, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-上左竖',
+        locked: true,
+      }),
+      makeLine(frameId, W - Math.round(stageW * 0.1) - tick, Math.round(H * 0.16), tick, 0, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-上右横',
+        locked: true,
+      }),
+      makeLine(frameId, W - Math.round(stageW * 0.1), Math.round(H * 0.16), 0, tick, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-上右竖',
+        locked: true,
+      }),
+      makeLine(frameId, colX, Math.round(H * 0.86), tick, 0, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-下左横',
+        locked: true,
+      }),
+      makeLine(frameId, colX, Math.round(H * 0.86) - tick, 0, tick, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-下左竖',
+        locked: true,
+      }),
+      makeLine(frameId, W - Math.round(stageW * 0.1) - tick, Math.round(H * 0.86), tick, 0, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-下右横',
+        locked: true,
+      }),
+      makeLine(frameId, W - Math.round(stageW * 0.1), Math.round(H * 0.86) - tick, 0, tick, {
+        stroke: tickStroke,
+        strokeWidth: 2,
+        name: '角-下右竖',
+        locked: true,
+      }),
+    ];
+
+    const lockX = stageX + Math.round(stageW / 2);
+    // Title first, then measured stack — kicker must clear the 2-line Hei box.
+    const title = makeRoleText(frameId, 'display', '一屏讲清\n一件事', lockX, Math.round(H * 0.46), RAMP_WECHAT, {
+      color: bone,
+      align: 'center',
+      fontSize: 88,
+      fontFamily: FONT_HEI,
+      bold: true,
+      lineHeight: 1.08,
+    });
+    const col = placeTextAbove(
+      title,
+      makeRoleText(frameId, 'meta', '栏目  ·  深度', lockX, 0, RAMP_WECHAT, {
+        color: accent,
+        align: 'center',
+        fontFamily: FONT_META,
+        bold: true,
+        fontSize: 28,
+      }),
+      48,
+    );
+    const foot = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'caption', '本周精选  ·  公众号头条', lockX, 0, RAMP_WECHAT, {
+        color: 'rgba(255,248,236,0.7)',
+        align: 'center',
+        fontFamily: FONT_FANG,
+        fontSize: 26,
+      }),
+      48,
+    );
+    const ruleY = Math.round((textBottom(title) + textTop(foot)) / 2) - 2;
+    const rule = makeVeil(frameId, {
+      x: lockX - 64,
+      y: ruleY,
+      width: 128,
+      height: 5,
+      fill: accent,
+      name: '金短线',
+    });
+    // Quiet plate number on the far stage — volume without competing.
+    const plate = makeRoleText(frameId, 'latinDisplay', '08', W - Math.round(stageW * 0.07), Math.round(H * 0.78), RAMP_WECHAT, {
+      color: 'rgba(255,248,236,0.12)',
+      align: 'right',
+      fontFamily: FONT_LATIN_DISPLAY,
+      fontSize: 120,
+      bold: true,
+    });
+    plate.locked = true;
+
+    return finish(doc, frame, [left, bar, folio, mark, ...corners, col, title, rule, foot, plate]);
   },
 };
 
 /* ═══════════════════════════════════════════════════════════
  * WECHAT C — sub square number hook
  * Brief: sub-item square · job = "benefit hook"
- * Signature: number left on ink, photo right, corner coral tick
- * Asset: mist
+ * Signature: 「07条实用清单」 as one lockup · exclusive checklist plate
+ * Asset: checklist (not shared with scenic L1 mist quote)
  * ═══════════════════════════════════════════════════════════ */
 const wechatSubSquare: BuiltinTemplate = {
   id: 'builtin-wechat-sub-square',
@@ -1118,53 +1338,104 @@ const wechatSubSquare: BuiltinTemplate = {
     const H = 1080;
     const bone = '#FFF8EC';
     const coral = '#B8322B';
-    const photo = await loadTemplateAsset('mist');
+    const photo = await loadTemplateAsset('checklist');
     const { doc, frameId } = emptyDoc('次条方图', 'wechatCover');
     const frame = makeFrame(frameId, W, H, '次条', '#120E0C');
 
-    // photo bleeds right, number + title on left ink field
-    const bg = makeImageInRect(frameId, assets, photo, Math.round(W * 0.46), 0, Math.round(W * 0.54), H, {
-      name: '氛围',
+    const split = Math.round(W * 0.5);
+    const bg = makeImageInRect(frameId, assets, photo, split, 0, W - split, H, {
+      name: '清单图',
       locked: true,
+      focusX: 0.42,
+      focusY: 0.45,
+    });
+    // Slight dark wash so desk plate holds contrast against coral type.
+    const photoVeil = makeVeil(frameId, {
+      x: split,
+      y: 0,
+      width: W - split,
+      height: H,
+      fill: 'linear-gradient(90deg, rgba(14,12,11,0.35) 0%, rgba(14,12,11,0.08) 35%, rgba(14,12,11,0) 100%)',
+      name: '图侧晕',
     });
     const field = makeVeil(frameId, {
       x: 0,
       y: 0,
-      width: Math.round(W * 0.46),
+      width: split,
       height: H,
-      fill: 'rgba(12,11,10,0.96)',
+      fill: '#0E0C0B',
       name: '字场',
     });
     const tick = makeShape(frameId, 'rect', {
-      x: Math.round(W * 0.46) - 8,
+      x: split - 7,
       y: 0,
-      width: 8,
+      width: 7,
       height: H,
       fill: coral,
       name: '边标',
     });
 
-    const num = makeRoleText(frameId, 'latinDisplay', '07', 72, 296, RAMP_SQUARE, {
+    const colX = 56;
+    const meta = makeRoleText(frameId, 'meta', '次条  ·  收藏', colX, 140, RAMP_SQUARE, {
+      color: 'rgba(255,248,236,0.58)',
+      align: 'left',
+      fontFamily: FONT_META,
+      bold: true,
+      fontSize: 22,
+    });
+    // 「07条」 as one unit (right of number, bottom-aligned) + 「实用清单」 below — no AABB hits.
+    const num = makeRoleText(frameId, 'display', '07', colX, 360, RAMP_SQUARE, {
       color: coral,
       align: 'left',
       fontSize: 168,
-      fontFamily: FONT_LATIN_DISPLAY,
-    });
-    const title = makeRoleText(frameId, 'display', '条实用清单', 76, 524, RAMP_SQUARE, {
-      color: bone,
-      align: 'left',
-      fontSize: 56,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(frameId, 'caption', '次条封面 · 收藏备用', 76, 668, RAMP_SQUARE, {
-      color: 'rgba(255,248,236,0.65)',
-      align: 'left',
-      fontFamily: FONT_FANG,
-      fontSize: 24,
+    const unit = placeTextRight(
+      num,
+      makeRoleText(frameId, 'display', '条', 0, 0, RAMP_SQUARE, {
+        color: coral,
+        align: 'left',
+        fontSize: 52,
+        fontFamily: FONT_HEI,
+        bold: true,
+      }),
+      6,
+      'bottom',
+    );
+    const title = placeTextBelow(
+      num,
+      makeRoleText(frameId, 'display', '实用清单', colX, 0, RAMP_SQUARE, {
+        color: bone,
+        align: 'left',
+        fontSize: 56,
+        fontFamily: FONT_HEI,
+        bold: true,
+      }),
+      32,
+    );
+    // If 「条」 hangs below 「07」, push title further so it clears both.
+    const unitClear = placeTextBelow(unit, title, 20);
+    const titleFinal = textTop(unitClear) > textTop(title) ? unitClear : title;
+    const ruleY = Math.round(textBottom(titleFinal) + 28);
+    const rule = makeLine(frameId, colX, ruleY, 96, 0, {
+      stroke: 'rgba(184,50,43,0.8)',
+      strokeWidth: 3,
+      name: '短线',
+      locked: true,
     });
+    const sub = placeTextBelow(
+      titleFinal,
+      makeRoleText(frameId, 'caption', '打开就能用  ·  周末备着', colX, 0, RAMP_SQUARE, {
+        color: 'rgba(255,248,236,0.7)',
+        align: 'left',
+        fontFamily: FONT_FANG,
+        fontSize: 24,
+      }),
+      44,
+    );
 
-    return finish(doc, frame, [bg, field, tick, num, title, sub]);
+    return finish(doc, frame, [bg, photoVeil, field, tick, meta, num, unit, titleFinal, rule, sub]);
   },
 };
 
@@ -1173,17 +1444,17 @@ const wechatSubSquare: BuiltinTemplate = {
  * ═══════════════════════════════════════════════════════════ */
 const XHS_CARD_THEME: Partial<Record<XhsCardTypeId, Partial<XhsTheme>>> = {
   cover: { skin: 'bigType', palette: 'night', bg: 'solid', typeScale: 'lg' },
-  body: { skin: 'classic', palette: 'peach', bg: 'solid', typeScale: 'md' },
-  plain: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'md' },
+  body: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
+  plain: { skin: 'memoPaper', palette: 'inkMinimal', bg: 'rules', typeScale: 'md' },
   summary: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
-  tips: { skin: 'bento', palette: 'forest', bg: 'solid', typeScale: 'md' },
+  tips: { skin: 'magazine', palette: 'forest', bg: 'solid', typeScale: 'md' },
   compare: { skin: 'magazine', palette: 'inkMinimal', bg: 'solid', typeScale: 'md' },
   steps: { skin: 'classic', palette: 'clay', bg: 'solid', typeScale: 'md' },
-  stats: { skin: 'bento', palette: 'mistBlue', bg: 'gradient', typeScale: 'md' },
-  faq: { skin: 'grid', palette: 'lavender', bg: 'solid', typeScale: 'md' },
+  stats: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
+  faq: { skin: 'magazine', palette: 'forest', bg: 'solid', typeScale: 'md' },
   checklist: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'md' },
   quote: { skin: 'magazine', palette: 'night', bg: 'solid', typeScale: 'lg' },
-  ending: { skin: 'classic', palette: 'peach', bg: 'dots', typeScale: 'md' },
+  ending: { skin: 'magazine', palette: 'inkMinimal', bg: 'solid', typeScale: 'md' },
 };
 
 function shelfTag(shelf: 'cover' | 'inner' | 'ending'): string {
@@ -1234,53 +1505,67 @@ const xhsProductSquare: BuiltinTemplate = {
     const H = 1080;
     const bone = '#FFF8EC';
     const ink = '#0C0B0A';
-    const photo = await loadTemplateAsset('product');
+    // Own gadget plate — never reuse promo headphone `product.jpg`
+    const photo = await loadTemplateAsset('gadget');
     const { doc, frameId } = emptyDoc('产品方图', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '方图', '#F0F0F0');
 
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '产品',
       locked: true,
+      focusX: 0.5,
+      focusY: 0.48,
+    });
+    const topVeil = makeVeil(frameId, {
+      x: 0,
+      y: 0,
+      width: W,
+      height: 240,
+      fill: 'linear-gradient(180deg, rgba(12,11,10,0.42) 0%, rgba(12,11,10,0) 100%)',
+      name: '顶晕',
     });
     const tag = makeShape(frameId, 'roundRect', {
       x: 48,
       y: 48,
-      width: 200,
-      height: 64,
+      width: 128,
+      height: 48,
       fill: ink,
-      cornerRadius: 8,
+      cornerRadius: 6,
       name: '标签',
     });
-    const tagT = makeRoleText(frameId, 'meta', 'NEW', 148, 80, RAMP_SQUARE, {
+    const tagT = makeRoleText(frameId, 'meta', '新品', 112, 72, RAMP_SQUARE, {
       color: bone,
       align: 'center',
-      fontSize: 26,
-      fontFamily: FONT_LATIN_SANS,
+      fontSize: 20,
+      fontFamily: FONT_META,
       bold: true,
     });
-    // slim bottom title bar instead of 220px dock
+    // Deeper editorial dock — measured title/sub stack, not a thin bar
     const bar = makeVeil(frameId, {
       x: 0,
-      y: H - 130,
+      y: H - 220,
       width: W,
-      height: 130,
-      fill: 'rgba(12,11,10,0.88)',
+      height: 220,
+      fill: 'linear-gradient(180deg, rgba(12,11,10,0) 0%, rgba(12,11,10,0.78) 36%, rgba(12,11,10,0.94) 100%)',
       name: '底栏',
     });
-    const title = makeRoleText(frameId, 'display', '值得入手', 56, H - 74, RAMP_SQUARE, {
+    const title = makeRoleText(frameId, 'display', '值得入手', 56, H - 108, RAMP_SQUARE, {
       color: bone,
       fontSize: 52,
-      fontFamily: FONT_YUAN,
+      fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(frameId, 'caption', '本周好物 · 实测推荐', W - 56, H - 74, RAMP_SQUARE, {
-      color: 'rgba(255,248,236,0.6)',
-      align: 'right',
-      fontFamily: FONT_FANG,
-      fontSize: 20,
-    });
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'caption', '本周好物 · 实测手感', 56, 0, RAMP_SQUARE, {
+        color: 'rgba(255,248,236,0.58)',
+        fontFamily: FONT_META,
+        fontSize: 20,
+      }),
+      22,
+    );
 
-    return finish(doc, frame, [bg, tag, tagT, bar, title, sub]);
+    return finish(doc, frame, [bg, topVeil, tag, tagT, bar, title, sub]);
   },
 };
 

@@ -2,7 +2,8 @@
  * Composable type roles — pick face by scene, never one sans for everything.
  *
  * Contrast rules (templates must follow):
- * - Primary type on photo → light on dark veil, OR dark on light sky with stroke
+ * - Primary type on photo → light on dark veil, OR dark on light sky/sand/cloud
+ * - Prefer reserved calm zones + light veils; do not use thick outline strokes as contrast
  * - Accent color only where contrast ≥ mid; never lemon on pale green grass
  * - Mute gray is for tertiary only; never for titles
  */
