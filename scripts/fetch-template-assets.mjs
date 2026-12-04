@@ -326,6 +326,14 @@ export const STOCK = [
     name: '鲜番茄',
     credit: 'Unsplash',
   },
+  {
+    id: 'kraft',
+    file: 'kraft.jpg',
+    photo: '1603484477859-abe6a73f9366',
+    category: 'texture',
+    name: '褶皱牛皮纸',
+    credit: 'Unsplash',
+  },
 ];
 
 function urlFor(photo, crop) {

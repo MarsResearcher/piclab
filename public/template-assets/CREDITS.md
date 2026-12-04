@@ -50,9 +50,12 @@ Photographers retain copyright; attribution appreciated (listed below).
 | notebook.jpg | `notebook` | still-life | `1517842645767-c639042777db` | Unsplash |
 | trail.jpg | `trail` | landscape | `1441974231531-c6227db76b6e` | Łukasz Szmigiel |
 | tomato.jpg | `tomato` | still-life | `1592924357228-91a4daadcfea` | Unsplash |
+| kraft.jpg | `kraft` | texture | `1603484477859-abe6a73f9366` | Unsplash |
 
-Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=37
+Fetched: 2026-12-04 · default width ≈ 2000px · scenic portraits 2160×2880 where noted · count=38
 
 Scenic slots prefer calm sky / sand / water / cloud bands for typography. `hills.jpg` remains a 2160×3240 Braies portrait for vertical posters.
 
 Journal scrapbook plates (v0.1.38): `iris` / `blossom` for 春日; `trail` / `tea` for 愿望墙; `notebook` texture for 习惯; `books` accent for 撕边; `tomato` accent for 三步法. Do not reuse headphones (`product`), mist/Wanaka (`mist`), or 探店 scenic plates across these.
+
+Journal paper shells (v0.1.39): `kraft` crumpled-paper plate blends into spring / wishlist / torn / steps / time / emergency / sticky / window page faces via `makeJournalShell` materials; habits keeps exclusive `notebook` with stronger grain.

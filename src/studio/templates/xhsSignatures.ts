@@ -884,16 +884,17 @@ const sigMemoUiHabits: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('记事本习惯', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', paper);
     // Dedicated notebook plate — not the open-book `paper` reserved elsewhere.
+    // Stronger grain so the planner reads as stationery, not a flat cream UI.
     const paperTex = await loadTemplateAsset('notebook');
     const nodes: SceneNode[] = [
       makeCoverImage(frameId, assets, paperTex, W, H, {
         name: '底图',
         locked: true,
-        opacity: 0.42,
+        opacity: 0.68,
         focusX: 0.45,
         focusY: 0.55,
       }),
-      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: 'rgba(250,247,240,0.78)', name: '底场' }),
+      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: 'rgba(250,247,240,0.52)', name: '底场' }),
       makeTapeStrip(frameId, {
         x: W - 210,
         y: 48,

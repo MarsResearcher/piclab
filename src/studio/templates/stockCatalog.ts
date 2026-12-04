@@ -321,6 +321,14 @@ export const STOCK_CATALOG: StockItem[] = [
     name: '鲜番茄',
     credit: 'Unsplash',
   },
+  {
+    id: 'kraft',
+    file: 'kraft.jpg',
+    photo: '1603484477859-abe6a73f9366',
+    category: 'texture',
+    name: '褶皱牛皮纸',
+    credit: 'Unsplash',
+  },
 ];
 
 export type TemplateAssetId = (typeof STOCK_CATALOG)[number]['id'];

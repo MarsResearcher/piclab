@@ -244,10 +244,12 @@ const posterCollage: BuiltinTemplate = {
     const bone = '#F4F0E8';
     const coral = '#E85D4C';
     const photo = await loadTemplateAsset('architecture');
+    const detail = await loadTemplateAsset('concrete');
+    const kraft = await loadTemplateAsset('kraft');
     const { doc, frameId } = emptyDoc('展讯拼贴', 'poster');
     const frame = makeFrame(frameId, W, H, '海报', ink);
 
-    // ── field: photo 72% 高，底部奶油排版板衔接 ─────────────
+    // ── field: photo 68% + collage strip + kraft 排版板 ─────
     const field = makeVeil(frameId, {
       x: 0,
       y: 0,
@@ -256,35 +258,61 @@ const posterCollage: BuiltinTemplate = {
       fill: ink,
       name: '底场',
     });
-    const plate = makeImageInRect(frameId, assets, photo, 0, 0, W, Math.round(H * 0.72), {
+    const panelY = Math.round(H * 0.68);
+    const plate = makeImageInRect(frameId, assets, photo, 0, 0, W, panelY + 12, {
       name: '主图',
       locked: true,
+      focusX: 0.42,
+      focusY: 0.38,
     });
-    // 奶油排版板，顶部收进照片 8px 形成叠压感
-    const panelY = Math.round(H * 0.72) - 8;
+    // 斜切拼贴条：混凝土细节压在主图下缘，兑现「拼贴」承诺
+    const stripY = panelY - 120;
+    const stripFrame = makeShape(frameId, 'rect', {
+      x: W * 0.44 - 10,
+      y: stripY - 10,
+      width: W * 0.52 + 20,
+      height: 188,
+      fill: bone,
+      name: '拼贴衬',
+      locked: true,
+    });
+    stripFrame.transform = { ...stripFrame.transform, rotation: -4 };
+    const strip = makeImageInRect(frameId, assets, detail, W * 0.44, stripY, W * 0.52, 168, {
+      name: '拼贴条',
+      locked: true,
+      focusX: 0.6,
+      focusY: 0.45,
+    });
+    strip.transform = { ...strip.transform, rotation: -4 };
+
+    const kraftPlate = makeImageInRect(frameId, assets, kraft, 0, panelY, W, H - panelY, {
+      name: '纸纹',
+      locked: true,
+      opacity: 0.45,
+    });
     const panel = makeVeil(frameId, {
       x: 0,
       y: panelY,
       width: W,
       height: H - panelY,
-      fill: bone,
+      fill: 'rgba(244,240,232,0.82)',
       name: '排版板',
     });
-    // 珊瑚索引带横跨照片/板接缝 —— 唯一 accent
+    // 珊瑚斜切索引带 —— 唯一 accent
     const band = makeShape(frameId, 'rect', {
-      x: M,
-      y: Math.round(H * 0.72) - 16,
-      width: 216,
-      height: 32,
+      x: M - 8,
+      y: panelY - 18,
+      width: 248,
+      height: 36,
       fill: coral,
       name: '索引带',
       locked: true,
     });
+    band.transform = { ...band.transform, rotation: -2 };
 
-    // ── 照片上：竖排日期轴贴右，Playfair 展讯名贴左 ────────
     const when = rotateText(
       withHalo(
-        makeRoleText(frameId, 'meta', '8.16 — 9.30', W - 56, 300, RAMP_POSTER, {
+        makeRoleText(frameId, 'meta', '8.16 — 9.30', W - 56, 280, RAMP_POSTER, {
           color: bone,
           fontSize: 26,
           fontFamily: FONT_META,
@@ -306,35 +334,41 @@ const posterCollage: BuiltinTemplate = {
       3,
     );
 
-    // ── 排版板：左轴排版，三行信息 ──────────────────────────
-    const title = makeRoleText(frameId, 'display', '光影入室', M, panelY + 176, RAMP_POSTER, {
+    const title = makeRoleText(frameId, 'display', '光影入室', M, panelY + 148, RAMP_POSTER, {
       color: ink,
-      fontSize: 92,
+      fontSize: 88,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(
-      frameId,
-      'fang',
-      '城市更新 · 空间叙事联展',
-      M,
-      panelY + 316,
-      RAMP_POSTER,
-      { color: 'rgba(18,20,26,0.68)', fontFamily: FONT_FANG, fontSize: 26 },
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'fang', '城市更新 · 空间叙事联展', M, 0, RAMP_POSTER, {
+        color: 'rgba(18,20,26,0.68)',
+        fontFamily: FONT_FANG,
+        fontSize: 26,
+      }),
+      36,
     );
-    const foot = makeRoleText(
-      frameId,
-      'caption',
-      '\u514d\u8d39\u9884\u7ea6  \u00b7  \u4e8c\u697c\u5c55\u5385  \u00b7  \u5468\u516d\u65e5',
-      M,
-      H - 112,
-      RAMP_POSTER,
-      { color: 'rgba(18,20,26,0.58)', fontFamily: FONT_META, fontSize: 20 },
+    const foot = placeTextBelow(
+      sub,
+      makeRoleText(
+        frameId,
+        'caption',
+        '\u514d\u8d39\u9884\u7ea6  \u00b7  \u4e8c\u697c\u5c55\u5385  \u00b7  \u5468\u516d\u65e5',
+        M,
+        0,
+        RAMP_POSTER,
+        { color: 'rgba(18,20,26,0.58)', fontFamily: FONT_META, fontSize: 20 },
+      ),
+      48,
     );
 
     return finish(doc, frame, [
       field,
       plate,
+      stripFrame,
+      strip,
+      kraftPlate,
       panel,
       band,
       when,
@@ -367,8 +401,24 @@ const cardPortraitStrip: BuiltinTemplate = {
     const paper = '#F7F2EA';
     const accent = '#8B2E2E';
     const photo = await loadTemplateAsset('portrait');
+    const kraft = await loadTemplateAsset('kraft');
     const { doc, frameId } = emptyDoc('肖像名片', 'card');
     const frame = makeFrame(frameId, W, H, '正面', paper);
+
+    // ── 右：牛皮纸纹米纸场（对齐朱印名片的纸材语气）────────
+    const paperTex = makeImageInRect(frameId, assets, kraft, 360, 0, W - 360, H, {
+      name: '纸纹',
+      locked: true,
+      opacity: 0.32,
+    });
+    const paperVeil = makeVeil(frameId, {
+      x: 360,
+      y: 0,
+      width: W - 360,
+      height: H,
+      fill: 'rgba(247,242,234,0.82)',
+      name: '纸场',
+    });
 
     // ── 左：深褐侧栏 360px（30%）───────────────────────────
     const band = makeVeil(frameId, {
@@ -379,13 +429,13 @@ const cardPortraitStrip: BuiltinTemplate = {
       fill: ink,
       name: '侧栏',
     });
-    // 椭圆肖像 60px 边距，下方职衔
     const face = makeImageInRect(frameId, assets, photo, 60, 72, 240, 320, {
       name: '肖像',
       mask: 'ellipse',
       locked: true,
+      focusX: 0.5,
+      focusY: 0.32,
     });
-    // 细肖像环——层次而非描边
     const ring = makeShape(frameId, 'ellipse', {
       x: 50,
       y: 62,
@@ -403,8 +453,6 @@ const cardPortraitStrip: BuiltinTemplate = {
       bold: true,
     });
 
-    // ── 右：米纸场，姓名竖排 + 职衔副轴 + 联系 ─────────────
-    // 姓名 72px（主标题），副轴竖排保持呼吸
     const nameV = makeRoleText(frameId, 'display', '林昭', 452, 96, RAMP_CARD, {
       color: ink,
       fontSize: 72,
@@ -436,9 +484,9 @@ const cardPortraitStrip: BuiltinTemplate = {
       { color: ink, fontSize: 17, lineHeight: 1.55, fontFamily: FONT_META },
     );
 
-    finish(doc, frame, [band, face, ring, role, nameV, en, line, contact]);
+    finish(doc, frame, [paperTex, paperVeil, band, face, ring, role, nameV, en, line, contact]);
 
-    // ── 背面：深褐底 + 米纸内卡 + 朱印 ─────────────────────
+    // ── 背面：深褐底 + 牛皮纸内卡 + 朱印 ───────────────────
     const { frameId: backId } = addPageWithFrame(doc, {
       name: '背面',
       width: W,
@@ -447,12 +495,17 @@ const cardPortraitStrip: BuiltinTemplate = {
       activate: false,
     });
     const back = doc.nodes[backId] as FrameNode;
+    const backTex = makeImageInRect(backId, assets, kraft, 40, 40, W - 80, H - 80, {
+      name: '背纸纹',
+      locked: true,
+      opacity: 0.36,
+    });
     const backPaper = makeVeil(backId, {
       x: 40,
       y: 40,
       width: W - 80,
       height: H - 80,
-      fill: paper,
+      fill: 'rgba(247,242,234,0.84)',
       name: '内卡',
     });
     const mark = makeRoleText(backId, 'script', '昭', W / 2, H / 2 - 44, RAMP_CARD, {
@@ -473,7 +526,7 @@ const cardPortraitStrip: BuiltinTemplate = {
       fontFamily: FONT_META,
       fontSize: 16,
     });
-    attach(back, [backPaper.id, mark.id, backLine.id, url.id]);
+    attach(back, [backTex.id, backPaper.id, mark.id, backLine.id, url.id]);
     put(doc, [back, backPaper, mark, backLine, url]);
     doc.activePageId = doc.pages[0]!.id;
     return doc;
@@ -588,96 +641,137 @@ const adPriceSplit: BuiltinTemplate = {
     const ink = '#14110E';
     const cream = '#FFF6E8';
     const photo = await loadTemplateAsset('food');
+    const kraft = await loadTemplateAsset('kraft');
     const { doc, frameId } = emptyDoc('分屏巨价', 'ad');
     const frame = makeFrame(frameId, W, H, '广告', ink);
 
-    // ── field: 照片占上部 52% 出血 ──────────────────────────
-    const photoBand = makeImageInRect(frameId, assets, photo, 0, 0, W, Math.round(H * 0.52), {
+    const photoH = Math.round(H * 0.52);
+    const photoBand = makeImageInRect(frameId, assets, photo, 0, 0, W, photoH, {
       name: '美食',
       locked: true,
+      focusX: 0.48,
+      focusY: 0.42,
+    });
+    // Soft bridge so the hard 52/48 split reads as one composition
+    const bridge = makeVeil(frameId, {
+      x: 0,
+      y: photoH - 72,
+      width: W,
+      height: 96,
+      fill: 'linear-gradient(180deg, rgba(20,17,14,0) 0%, rgba(20,17,14,0.45) 55%, rgba(255,246,232,0.95) 100%)',
+      name: '接缝晕',
     });
 
-    // ── 巨价压住照片下缘（白字 + halo，可读性描边）──────────
     const eyebrow = withHalo(
-      makeRoleText(frameId, 'meta', '\u5468\u672b\u5957\u9910', M, 96, RAMP_SQUARE, {
+      makeRoleText(frameId, 'meta', '\u5468\u672b\u5957\u9910', M, 72, RAMP_SQUARE, {
         color: cream,
         fontFamily: FONT_META,
         bold: true,
         fontSize: 22,
+        name: '刊头',
       }),
       'rgba(20,17,14,0.55)',
       3,
     );
-    const num = condenseText(
+    const num = placeTextBelow(
+      eyebrow,
+      condenseText(
+        withHalo(
+          makeRoleText(frameId, 'latinDisplay', '128', M, 0, RAMP_SQUARE, {
+            color: cream,
+            fontSize: 168,
+            fontFamily: FONT_LATIN_DISPLAY,
+            bold: true,
+            name: '巨价',
+          }),
+          'rgba(20,17,14,0.5)',
+          6,
+        ),
+        0.88,
+      ),
+      52,
+    );
+    const unit = placeTextBelow(
+      num,
       withHalo(
-        makeRoleText(frameId, 'latinDisplay', '128', M, 216, RAMP_SQUARE, {
+        makeRoleText(frameId, 'caption', '元起  ·  含软饮', M + 4, 0, RAMP_SQUARE, {
           color: cream,
-          fontSize: 184,
-          fontFamily: FONT_LATIN_DISPLAY,
-          bold: true,
+          fontFamily: FONT_FANG,
+          fontSize: 24,
+          name: '价注',
         }),
         'rgba(20,17,14,0.5)',
-        6,
+        3,
       ),
-      0.88,
-    );
-    const unit = withHalo(
-      makeRoleText(frameId, 'caption', '元起  ·  含软饮', M + 4, 428, RAMP_SQUARE, {
-        color: cream,
-        fontFamily: FONT_FANG,
-        fontSize: 24,
-      }),
-      'rgba(20,17,14,0.5)',
-      3,
+      18,
     );
 
-    // ── 奶油价区承接 48% ────────────────────────────────────
+    const kraftPlate = makeImageInRect(frameId, assets, kraft, 0, photoH, W, H - photoH, {
+      name: '价区纸纹',
+      locked: true,
+      opacity: 0.48,
+    });
     const panel = makeVeil(frameId, {
       x: 0,
-      y: Math.round(H * 0.52),
+      y: photoH,
       width: W,
-      height: H - Math.round(H * 0.52),
-      fill: cream,
+      height: H - photoH,
+      fill: 'rgba(255,246,232,0.78)',
       name: '价区',
     });
-    const title = makeRoleText(frameId, 'display', '周末双人餐', M, Math.round(H * 0.64), RAMP_SQUARE, {
+    const title = makeRoleText(frameId, 'display', '周末双人餐', M, Math.round(H * 0.62), RAMP_SQUARE, {
       color: ink,
       fontSize: 56,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    const support = makeRoleText(
-      frameId,
-      'fang',
-      '时令轻食  ·  含两杯软饮',
-      M,
-      Math.round(H * 0.72),
-      RAMP_SQUARE,
-      {
+    const support = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'fang', '时令轻食  ·  含两杯软饮', M, 0, RAMP_SQUARE, {
         color: 'rgba(20,17,14,0.55)',
         fontFamily: FONT_FANG,
         fontSize: 24,
-      },
+      }),
+      28,
     );
-    // CTA 按钮是唯一强调动作（深褐钮 + 米色字）
     const cta = makeShape(frameId, 'roundRect', {
       x: M,
-      y: Math.round(H * 0.82),
+      y: Math.max(Math.round(H * 0.84), textBottom(support) + 36),
       width: 248,
       height: 64,
       fill: ink,
       cornerRadius: 6,
       name: '按钮',
     });
-    const ctaT = makeRoleText(frameId, 'meta', '立即预订', M + 124, Math.round(H * 0.82) + 32, RAMP_SQUARE, {
-      color: cream,
-      align: 'center',
-      fontFamily: FONT_META,
-      bold: true,
-      fontSize: 20,
-    });
+    const ctaT = makeRoleText(
+      frameId,
+      'meta',
+      '立即预订',
+      M + 124,
+      cta.transform.y + 32,
+      RAMP_SQUARE,
+      {
+        color: cream,
+        align: 'center',
+        fontFamily: FONT_META,
+        bold: true,
+        fontSize: 20,
+      },
+    );
 
-    return finish(doc, frame, [photoBand, eyebrow, num, unit, panel, title, support, cta, ctaT]);
+    return finish(doc, frame, [
+      photoBand,
+      bridge,
+      kraftPlate,
+      panel,
+      eyebrow,
+      num,
+      unit,
+      title,
+      support,
+      cta,
+      ctaT,
+    ]);
   },
 };
 
@@ -705,25 +799,36 @@ const adTexture: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('材质角饰', 'ad');
     const frame = makeFrame(frameId, W, H, '广告', ink);
 
+    const fabric = await loadTemplateAsset('fabric');
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '石材',
       locked: true,
+      focusX: 0.55,
+      focusY: 0.42,
     });
-    // bottom veil kept slim — photo stays the star
+    // Gradient shade — not a hard slab
     const shade = makeVeil(frameId, {
       x: 0,
-      y: H * 0.66,
+      y: H * 0.58,
       width: W,
-      height: H * 0.34,
-      fill: 'rgba(10,12,16,0.72)',
+      height: H * 0.42,
+      fill: 'linear-gradient(180deg, rgba(10,12,16,0) 0%, rgba(10,12,16,0.55) 38%, rgba(10,12,16,0.86) 100%)',
       name: '下罩',
+    });
+    // Material corner — fabric texture under sand wash (not a flat fill)
+    const chipTex = makeImageInRect(frameId, assets, fabric, W - 232, 48, 172, 172, {
+      name: '角饰纹',
+      locked: true,
+      opacity: 0.55,
+      focusX: 0.4,
+      focusY: 0.35,
     });
     const chip = makeShape(frameId, 'rect', {
       x: W - 232,
       y: 48,
       width: 172,
       height: 172,
-      fill: accent,
+      fill: 'rgba(212,165,116,0.78)',
       name: '角饰',
       locked: true,
     });
@@ -741,19 +846,27 @@ const adTexture: BuiltinTemplate = {
       bold: true,
       fontSize: 28,
     });
-    const title = makeRoleText(frameId, 'display', '触感系列', 64, 836, RAMP_SQUARE, {
-      color: bone,
-      fontSize: 76,
-      fontFamily: FONT_HEI,
-      bold: true,
-    });
-    const sub = makeRoleText(frameId, 'fang', '天然纹理  ·  限量配色', 64, 940, RAMP_SQUARE, {
-      color: 'rgba(242,238,230,0.72)',
-      fontFamily: FONT_FANG,
-      fontSize: 26,
-    });
+    const title = placeTextBelow(
+      brand,
+      makeRoleText(frameId, 'display', '触感系列', 64, 0, RAMP_SQUARE, {
+        color: bone,
+        fontSize: 76,
+        fontFamily: FONT_HEI,
+        bold: true,
+      }),
+      36,
+    );
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'fang', '天然纹理  ·  限量配色', 64, 0, RAMP_SQUARE, {
+        color: 'rgba(242,238,230,0.72)',
+        fontFamily: FONT_FANG,
+        fontSize: 26,
+      }),
+      32,
+    );
 
-    return finish(doc, frame, [bg, shade, chip, sku, brand, title, sub]);
+    return finish(doc, frame, [bg, shade, chipTex, chip, sku, brand, title, sub]);
   },
 };
 
@@ -779,60 +892,56 @@ const socialQuoteCover: BuiltinTemplate = {
     const gold = '#E8C56A';
     const photo = await loadTemplateAsset('neon');
     const { doc, frameId } = emptyDoc('金句夜城', 'social');
-    const frame = makeFrame(frameId, W, H, '方图', '#0A0810');
+    const frame = makeFrame(frameId, W, H, '方图', ink);
 
-    // photo occupies right 56%, text lives on an ink field left 44%
+    const splitX = Math.round(W * 0.44);
+    // Soft ink field — gradient edge into the photo instead of a hard slab
     const field = makeVeil(frameId, {
       x: 0,
       y: 0,
-      width: Math.round(W * 0.44),
+      width: splitX + 48,
       height: H,
-      fill: ink,
+      fill: 'linear-gradient(90deg, rgba(11,9,16,1) 0%, rgba(11,9,16,0.96) 72%, rgba(11,9,16,0) 100%)',
       name: '字场',
     });
-    const plate = makeImageInRect(
-      frameId,
-      assets,
-      photo,
-      Math.round(W * 0.44),
-      0,
-      Math.round(W * 0.56),
-      H,
-      { name: '夜城', locked: true },
-    );
-    const hair = makeLine(frameId, Math.round(W * 0.44), 0, 0, H, {
+    const plate = makeImageInRect(frameId, assets, photo, splitX, 0, W - splitX, H, {
+      name: '夜城',
+      locked: true,
+      focusX: 0.55,
+      focusY: 0.4,
+    });
+    const hair = makeLine(frameId, splitX, 72, 0, H - 144, {
       stroke: gold,
       strokeWidth: 2,
       name: '分线',
       locked: true,
     });
 
-    // reading path: mark (120) → quote (48) → credit (20)
     const issue = makeRoleText(frameId, 'meta', '\u591c\u57ce\u91d1\u53e5  \u00b7  03', 56, 76, RAMP_SQUARE, {
       color: gold,
       fontFamily: FONT_META,
       bold: true,
       fontSize: 20,
     });
-    const mark = makeRoleText(frameId, 'script', '夜', 56, 224, RAMP_SQUARE, {
-      color: gold,
-      fontSize: 120,
-      align: 'left',
-      fontFamily: FONT_XING,
-    });
-    const quote = makeRoleText(
-      frameId,
-      'serifQuote',
-      '灯光把城市\n变成一张\n旧照片',
-      56,
-      448,
-      RAMP_SQUARE,
-      {
+    const mark = placeTextBelow(
+      issue,
+      makeRoleText(frameId, 'script', '夜', 56, 0, RAMP_SQUARE, {
+        color: gold,
+        fontSize: 120,
+        align: 'left',
+        fontFamily: FONT_XING,
+      }),
+      48,
+    );
+    const quote = placeTextBelow(
+      mark,
+      makeRoleText(frameId, 'serifQuote', '灯光把城市\n变成一张\n旧照片', 56, 0, RAMP_SQUARE, {
         color: bone,
         fontSize: 48,
         lineHeight: 1.5,
         fontFamily: FONT_SONG,
-      },
+      }),
+      40,
     );
     const credit = makeRoleText(frameId, 'caption', '夜记 · 城市随笔', 56, 884, RAMP_SQUARE, {
       color: 'rgba(255,246,232,0.55)',
@@ -840,7 +949,7 @@ const socialQuoteCover: BuiltinTemplate = {
       fontSize: 20,
     });
 
-    return finish(doc, frame, [field, plate, hair, issue, mark, quote, credit]);
+    return finish(doc, frame, [plate, field, hair, issue, mark, quote, credit]);
   },
 };
 
@@ -867,27 +976,34 @@ const socialAnnounce: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('活动角饰', 'social');
     const frame = makeFrame(frameId, W, H, '方图', '#120E0C');
 
+    const kraft = await loadTemplateAsset('kraft');
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '静物',
       locked: true,
+      focusX: 0.55,
+      focusY: 0.4,
     });
-    // slim veil only behind the type — not a full bottom band
     const veil = makeVeil(frameId, {
       x: 0,
       y: 0,
-      width: Math.round(W * 0.62),
+      width: Math.round(W * 0.64),
       height: H,
-      fill: 'linear-gradient(90deg, rgba(8,6,4,0.72) 0%, rgba(8,6,4,0.35) 78%, rgba(8,6,4,0) 100%)',
+      fill: 'linear-gradient(90deg, rgba(8,6,4,0.78) 0%, rgba(8,6,4,0.42) 70%, rgba(8,6,4,0) 100%)',
       name: '左罩',
     });
 
-    // right vertical date band
+    // Date band with kraft grain under coral wash — less flat chrome
+    const bandTex = makeImageInRect(frameId, assets, kraft, W - 240, 0, 240, H, {
+      name: '日期带纹',
+      locked: true,
+      opacity: 0.28,
+    });
     const band = makeShape(frameId, 'rect', {
       x: W - 240,
       y: 0,
       width: 240,
       height: H,
-      fill: coral,
+      fill: 'rgba(196,92,69,0.9)',
       name: '日期带',
       locked: true,
     });
@@ -917,30 +1033,33 @@ const socialAnnounce: BuiltinTemplate = {
       lineHeight: 1.5,
     });
 
-    // Chinese-first masthead on solid veil — coral accent for place
-    const en = makeRoleText(frameId, 'meta', '\u5de5\u4f5c\u5ba4\u9080\u8bf7', 48, 640, RAMP_SQUARE, {
+    const en = makeRoleText(frameId, 'meta', '\u5de5\u4f5c\u5ba4\u9080\u8bf7', 48, 620, RAMP_SQUARE, {
       color: 'rgba(255,248,240,0.78)',
       fontSize: 24,
       fontFamily: FONT_META,
       bold: true,
     });
-    const zh = makeRoleText(frameId, 'display', '开放日', 48, 700, RAMP_SQUARE, {
-      color: bone,
-      fontSize: 72,
-      fontFamily: FONT_HEI,
-      bold: true,
-    });
-    const where = makeRoleText(
-      frameId,
-      'caption',
-      '二楼展厅  ·  免费入场',
-      48,
-      920,
-      RAMP_SQUARE,
-      { color: coral, fontFamily: FONT_FANG, fontSize: 22 },
+    const zh = placeTextBelow(
+      en,
+      makeRoleText(frameId, 'display', '开放日', 48, 0, RAMP_SQUARE, {
+        color: bone,
+        fontSize: 72,
+        fontFamily: FONT_HEI,
+        bold: true,
+      }),
+      28,
+    );
+    const where = placeTextBelow(
+      zh,
+      makeRoleText(frameId, 'caption', '二楼展厅  ·  免费入场', 48, 0, RAMP_SQUARE, {
+        color: coral,
+        fontFamily: FONT_FANG,
+        fontSize: 22,
+      }),
+      36,
     );
 
-    return finish(doc, frame, [bg, veil, band, month, day, time, en, zh, where]);
+    return finish(doc, frame, [bg, veil, bandTex, band, month, day, time, en, zh, where]);
   },
 };
 
@@ -1401,8 +1520,8 @@ const xhsProductSquare: BuiltinTemplate = {
       x: 0,
       y: 0,
       width: W,
-      height: 220,
-      fill: 'linear-gradient(180deg, rgba(12,11,10,0.35) 0%, rgba(12,11,10,0) 100%)',
+      height: 240,
+      fill: 'linear-gradient(180deg, rgba(12,11,10,0.42) 0%, rgba(12,11,10,0) 100%)',
       name: '顶晕',
     });
     const tag = makeShape(frameId, 'roundRect', {
@@ -1421,26 +1540,30 @@ const xhsProductSquare: BuiltinTemplate = {
       fontFamily: FONT_META,
       bold: true,
     });
+    // Deeper editorial dock — measured title/sub stack, not a thin bar
     const bar = makeVeil(frameId, {
       x: 0,
-      y: H - 160,
+      y: H - 220,
       width: W,
-      height: 160,
-      fill: 'linear-gradient(180deg, rgba(12,11,10,0) 0%, rgba(12,11,10,0.88) 45%, rgba(12,11,10,0.94) 100%)',
+      height: 220,
+      fill: 'linear-gradient(180deg, rgba(12,11,10,0) 0%, rgba(12,11,10,0.78) 36%, rgba(12,11,10,0.94) 100%)',
       name: '底栏',
     });
-    const title = makeRoleText(frameId, 'display', '值得入手', 56, H - 78, RAMP_SQUARE, {
+    const title = makeRoleText(frameId, 'display', '值得入手', 56, H - 108, RAMP_SQUARE, {
       color: bone,
-      fontSize: 48,
+      fontSize: 52,
       fontFamily: FONT_HEI,
       bold: true,
     });
-    const sub = makeRoleText(frameId, 'caption', '本周好物 · 实测', W - 56, H - 78, RAMP_SQUARE, {
-      color: 'rgba(255,248,236,0.55)',
-      align: 'right',
-      fontFamily: FONT_META,
-      fontSize: 18,
-    });
+    const sub = placeTextBelow(
+      title,
+      makeRoleText(frameId, 'caption', '本周好物 · 实测手感', 56, 0, RAMP_SQUARE, {
+        color: 'rgba(255,248,236,0.58)',
+        fontFamily: FONT_META,
+        fontSize: 20,
+      }),
+      22,
+    );
 
     return finish(doc, frame, [bg, topVeil, tag, tagT, bar, title, sub]);
   },

@@ -5,6 +5,16 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.39] — 2026-12-04
+
+### Changed
+- Remaining polish pass: journal kraft/paper shells, side-wing craft deepen, Home chip + editor right-rail density
+- Journal family: `kraft` crumpled-paper materials via `makeJournalShell` page faces (spring / wishlist / torn / steps / time / emergency / sticky / window); habits notebook grain stronger
+- Side wings: 展讯拼贴 collage strip + kraft panel; 分屏巨价 paper dock; 活动角饰 / 材质角饰 / 金句夜城 / 肖像名片 / 产品方图 material + measured type
+- Home: tighter category chips / hub toolbar / 核心路径 strip; editor right panel denser; XHS theme bar defaults collapsed
+- New Unsplash plate: `kraft` (see CREDITS.md)
+- Preview cache `v50`
+
 ## [0.1.38] — 2026-12-04
 
 ### Changed

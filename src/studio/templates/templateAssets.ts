@@ -80,6 +80,7 @@ const FALLBACK_COLORS: Record<string, [string, string]> = {
   notebook: ['#f2eee6', '#c4a060'],
   trail: ['#1a3020', '#80a060'],
   tomato: ['#1a1010', '#c04030'],
+  kraft: ['#e8dcc8', '#c4a882'],
 };
 
 async function decodeUrl(url: string): Promise<ImageData> {

@@ -4,6 +4,7 @@
  * Recipes stay distinct: diary / timeline / sticky stack / paper tips /
  * spring season grid / spiral wish board / emergency memo / three-step card.
  * v0.1.38: scrapbook / real-photo materials around those recipes (live type kept).
+ * v0.1.39: kraft / paper shell materials so polaroids sit on a real page face.
  */
 
 import type { FrameNode, SceneNode, StudioDocument } from '../model';
@@ -32,6 +33,16 @@ import {
   makeOffsetShadowCard,
 } from './xhsAtmosphere';
 import { placeSticker } from './stickerAssets';
+
+/** Soft kraft plate for journal page faces — keeps type live and readable. */
+function kraftFace(texture: ImageData, opacity = 0.42) {
+  return {
+    texture,
+    opacity,
+    blend: 'multiply' as GlobalCompositeOperation,
+    grain: 0.28,
+  };
+}
 
 function put(doc: StudioDocument, nodes: SceneNode[]): void {
   for (const n of nodes) doc.nodes[n.id] = n;
@@ -88,6 +99,7 @@ const sigJournalSpring: BuiltinTemplate = {
     const colX = pageX + 44;
     const iris = await loadTemplateAsset('iris');
     const blossom = await loadTemplateAsset('blossom');
+    const kraft = await loadTemplateAsset('kraft');
 
     const kicker = makeRoleText(frameId, 'meta', '春日  ·  第 03 期', colX, pageY + 56, XHS_SIG_RAMP, {
       name: '副标',
@@ -133,6 +145,7 @@ const sigJournalSpring: BuiltinTemplate = {
         height: H,
         field,
         grid: 'rgba(255,255,255,0.28)',
+        fieldMaterial: { grain: 0.12 },
         page: {
           kind: 'plain',
           x: pageX,
@@ -143,6 +156,7 @@ const sigJournalSpring: BuiltinTemplate = {
           stroke: 'rgba(28,25,22,0.08)',
           strokeWidth: 1,
           radius: 20,
+          material: kraftFace(kraft, 0.4),
         },
       }),
       makeTapeStrip(frameId, {
@@ -308,6 +322,7 @@ const sigJournalWishlist: BuiltinTemplate = {
     const colX = paperX + 84;
     const trail = await loadTemplateAsset('trail');
     const tea = await loadTemplateAsset('tea');
+    const kraft = await loadTemplateAsset('kraft');
 
     const hero = { tag: '本季', t: '去一趟近郊小旅', d: '春末或初秋，带本小书' };
     const items = [
@@ -344,6 +359,7 @@ const sigJournalWishlist: BuiltinTemplate = {
         width: W,
         height: H,
         field,
+        fieldMaterial: { grain: 0.1 },
         page: {
           kind: 'spiral',
           x: paperX,
@@ -352,6 +368,7 @@ const sigJournalWishlist: BuiltinTemplate = {
           height: paperH,
           ring: '#2A3A4A',
           paper: PAPER,
+          material: kraftFace(kraft, 0.44),
         },
       }),
       makeTapeStrip(frameId, {
@@ -533,6 +550,7 @@ const sigJournalEmergency: BuiltinTemplate = {
     const frame = makeFrame(frameId, W, H, '笔记', field);
     const pad = 40;
     const colX = pad + 40;
+    const kraft = await loadTemplateAsset('kraft');
 
     const kicker = makeRoleText(frameId, 'meta', '速存 · 应急备忘', colX, pad + 52, XHS_SIG_RAMP, {
       name: '属性',
@@ -569,6 +587,7 @@ const sigJournalEmergency: BuiltinTemplate = {
         width: W,
         height: H,
         field,
+        fieldMaterial: { grain: 0.1 },
         page: {
           kind: 'plain',
           x: pad,
@@ -579,6 +598,7 @@ const sigJournalEmergency: BuiltinTemplate = {
           stroke: 'rgba(28,25,22,0.1)',
           strokeWidth: 1.5,
           radius: 12,
+          material: kraftFace(kraft, 0.38),
         },
       }),
       kicker,
@@ -690,7 +710,6 @@ const sigJournalEmergency: BuiltinTemplate = {
       );
     });
 
-    void assets;
     return finish(doc, frame, nodes);
   },
 };
@@ -715,6 +734,7 @@ const sigJournalTime: BuiltinTemplate = {
     const cardW = W - 96;
     const cardH = H - 96;
     const colX = cardX + 44;
+    const kraft = await loadTemplateAsset('kraft');
 
     const kicker = makeRoleText(frameId, 'meta', '专注  ·  今天怎么排', colX, cardY + 44, XHS_SIG_RAMP, {
       name: '标签',
@@ -750,6 +770,7 @@ const sigJournalTime: BuiltinTemplate = {
         width: W,
         height: H,
         field,
+        fieldMaterial: { grain: 0.1 },
         page: {
           kind: 'offsetCard',
           x: cardX,
@@ -762,6 +783,7 @@ const sigJournalTime: BuiltinTemplate = {
           stroke: 'rgba(28,25,22,0.12)',
           strokeWidth: 1.5,
           radius: 16,
+          material: kraftFace(kraft, 0.4),
         },
       }),
       kicker,
@@ -855,6 +877,7 @@ const sigJournalWindow: BuiltinTemplate = {
     const ww = W - 80;
     const wh = H - 80;
     const colX = wx + 36;
+    const kraft = await loadTemplateAsset('kraft');
 
     const tips = [
       { t: '先看翻台节奏', d: '周末中午人多就错峰到，别卡在门口干等。' },
@@ -893,18 +916,23 @@ const sigJournalWindow: BuiltinTemplate = {
     );
 
     const nodes: SceneNode[] = [
-      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: field, name: '底场' }),
-      makeShape(frameId, 'roundRect', {
-        x: wx,
-        y: wy,
-        width: ww,
-        height: wh,
-        fill: PAPER,
-        stroke: 'rgba(28,25,22,0.12)',
-        strokeWidth: 1.5,
-        cornerRadius: 14,
-        name: '纸壳',
-        locked: true,
+      makeJournalShell(frameId, assets, {
+        width: W,
+        height: H,
+        field,
+        fieldMaterial: { grain: 0.1 },
+        page: {
+          kind: 'plain',
+          x: wx,
+          y: wy,
+          width: ww,
+          height: wh,
+          fill: PAPER,
+          stroke: 'rgba(28,25,22,0.12)',
+          strokeWidth: 1.5,
+          radius: 14,
+          material: kraftFace(kraft, 0.38),
+        },
       }),
       makeVeil(frameId, {
         x: colX,
@@ -959,7 +987,6 @@ const sigJournalWindow: BuiltinTemplate = {
         }),
       );
     });
-    void assets;
     return finish(doc, frame, nodes);
   },
 };
@@ -986,6 +1013,7 @@ const sigJournalSticky: BuiltinTemplate = {
     ];
     const { doc, frameId } = emptyDoc('便签 Tips', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
+    const kraft = await loadTemplateAsset('kraft');
 
     const title = makeRoleText(frameId, 'display', '今天的三张便签', W / 2, 84, XHS_SIG_RAMP, {
       name: '标题',
@@ -1008,7 +1036,12 @@ const sigJournalSticky: BuiltinTemplate = {
     );
 
     const nodes: SceneNode[] = [
-      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: field, name: '底场' }),
+      makeJournalShell(frameId, assets, {
+        width: W,
+        height: H,
+        field,
+        fieldMaterial: kraftFace(kraft, 0.4),
+      }),
       title,
       sub,
     ];
@@ -1082,7 +1115,6 @@ const sigJournalSticky: BuiltinTemplate = {
         }),
       );
     });
-    void assets;
     return finish(doc, frame, nodes);
   },
 };
@@ -1109,6 +1141,7 @@ const sigJournalTorn: BuiltinTemplate = {
     const pageH = H - 128;
     const colX = W / 2;
     const books = await loadTemplateAsset('books');
+    const kraft = await loadTemplateAsset('kraft');
 
     const date = makeRoleText(frameId, 'meta', '3 月 12 日  ·  周三', colX, pageY + 48, XHS_SIG_RAMP, {
       name: '日期',
@@ -1141,6 +1174,7 @@ const sigJournalTorn: BuiltinTemplate = {
         width: W,
         height: H,
         field,
+        fieldMaterial: { grain: 0.1 },
         page: {
           kind: 'plain',
           x: pageX,
@@ -1151,6 +1185,7 @@ const sigJournalTorn: BuiltinTemplate = {
           stroke: 'rgba(28,25,22,0.1)',
           strokeWidth: 1.5,
           radius: 4,
+          material: kraftFace(kraft, 0.42),
         },
       }),
       makeTapeStrip(frameId, {
@@ -1362,6 +1397,7 @@ const sigJournalSteps: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('三步法干货', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
     const tomato = await loadTemplateAsset('tomato');
+    const kraft = await loadTemplateAsset('kraft');
     const steps = [
       { n: '01', t: '焯一下牛肉', d: '热水下去，撇掉浮沫，肉更干净不腥。' },
       { n: '02', t: '番茄炒出沙', d: '多炒一会儿出红油，汤底才有味道。' },
@@ -1410,6 +1446,7 @@ const sigJournalSteps: BuiltinTemplate = {
         width: W,
         height: H,
         field,
+        fieldMaterial: { grain: 0.1 },
         page: {
           kind: 'offsetCard',
           x: 48,
@@ -1422,6 +1459,7 @@ const sigJournalSteps: BuiltinTemplate = {
           stroke: 'rgba(28,25,22,0.1)',
           strokeWidth: 1.5,
           radius: 16,
+          material: kraftFace(kraft, 0.4),
         },
       }),
       kicker,
