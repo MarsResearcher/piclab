@@ -10,12 +10,10 @@ import type { BuiltinBuildContext, BuiltinTemplate } from './types';
 import { loadTemplateAsset, makeCoverImage, makeImageInRect } from './templateAssets';
 import { makeVeil } from './templateCraft';
 import { makeRoleText } from './templateType';
-import { makeAccentBar, makeNumberBadge, makePillBadge } from './xhsCraft';
+import { makeAccentBar, makeNumberBadge } from './xhsCraft';
 import {
   FONT_HEI,
   FONT_KAI,
-  FONT_LATIN_DISPLAY,
-  FONT_LATIN_SERIF,
   FONT_META,
   FONT_SANS,
   FONT_SONG,
@@ -25,14 +23,9 @@ import {
   XHS_SIG_RAMP,
   XHS_SIG_W,
   makeChecklistRows,
-  makeCompareTable,
-  makeGlassPanel,
-  makeOutlinedDisplayText,
   makePhotoGrid,
   makePolaroid,
-  makePriceModule,
   makeTapeStrip,
-  makeVideoChrome,
 } from './xhsComposition';
 import { XHS_JOURNAL_SIGNATURES } from './xhsJournalSignatures';
 
@@ -83,48 +76,63 @@ function sigMeta(
   };
 }
 
-/* 1 — triptych plog: photo strips + hairline title dock, no HOT badge */
+/* 1 — plog: hero food + twin stills, type docked on photo (no glass masthead) */
 const sigPlogTriptych: BuiltinTemplate = {
-  ...sigMeta('sig-plog-triptych', '三横条 · Plog', '三槽生活感拼贴 + 中带标题', 'plog'),
+  ...sigMeta('sig-plog-triptych', '今日慢生活 · Plog', '顶图主菜 + 双槽细节 + 底栏标题', 'plog'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
-    const { doc, frameId } = emptyDoc('三横条 Plog', 'xhsNote');
+    const ink = '#FFF8F0';
+    const { doc, frameId } = emptyDoc('今日慢生活', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', '#1A1510');
-    // Warm-tone set: food / coffee / market — bowl reads as hero band
-    const a = await loadTemplateAsset('food');
-    const b = await loadTemplateAsset('still');
-    const c = await loadTemplateAsset('market');
-    const gap = 10;
-    const band = (H - gap * 2) / 3;
+    // Cohesive food set — no mismatched city/coffee-as-decoration
+    const hero = await loadTemplateAsset('food');
+    const a = await loadTemplateAsset('still');
+    const b = await loadTemplateAsset('market');
+    const gap = 12;
+    const pad = 0;
+    const heroH = 820;
+    const cellH = H - heroH - gap;
+    const cellW = (W - gap) / 2;
     const nodes: SceneNode[] = [
-      makeImageInRect(frameId, assets, a, 0, 0, W, band, { name: '槽位1', locked: true }),
-      makeImageInRect(frameId, assets, b, 0, band + gap, W, band, { name: '槽位2', locked: true }),
-      makeImageInRect(frameId, assets, c, 0, (band + gap) * 2, W, band, {
+      makeImageInRect(frameId, assets, hero, pad, 0, W, heroH, {
+        name: '槽位1',
+        locked: true,
+        focusX: 0.5,
+        focusY: 0.42,
+      }),
+      makeImageInRect(frameId, assets, a, 0, heroH + gap, cellW, cellH, {
+        name: '槽位2',
+        locked: true,
+        focusX: 0.5,
+        focusY: 0.4,
+      }),
+      makeImageInRect(frameId, assets, b, cellW + gap, heroH + gap, cellW, cellH, {
         name: '槽位3',
         locked: true,
+        focusX: 0.45,
+        focusY: 0.35,
       }),
-      makeGlassPanel(frameId, {
-        x: 96,
-        y: band + gap + band / 2 - 58,
-        width: W - 192,
-        height: 116,
-        fill: 'rgba(255,252,248,0.94)',
-        radius: 6,
+      makeVeil(frameId, {
+        x: 0,
+        y: heroH - 220,
+        width: W,
+        height: 220,
+        fill: 'linear-gradient(180deg, rgba(18,12,8,0) 0%, rgba(18,12,8,0.72) 100%)',
+        name: '标题晕',
       }),
-      makeRoleText(frameId, 'display', '今日份生活', W / 2, band + gap + band / 2 - 10, XHS_SIG_RAMP, {
-        name: '标题',
-        align: 'center',
-        color: '#1A1510',
-        fontFamily: FONT_SONG,
-        fontSize: 44,
-      }),
-      makeRoleText(frameId, 'meta', 'PLOG  ·  SLOW AFTERNOON', W / 2, band + gap + band / 2 + 34, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '午后市集  ·  3 张', 56, heroH - 118, XHS_SIG_RAMP, {
         name: '副标',
-        align: 'center',
-        color: 'rgba(26,21,16,0.48)',
+        color: 'rgba(255,248,240,0.7)',
         fontFamily: FONT_META,
-        fontSize: 15,
+        fontSize: 16,
+      }),
+      makeRoleText(frameId, 'display', '今日慢生活', 56, heroH - 52, XHS_SIG_RAMP, {
+        name: '标题',
+        color: ink,
+        fontFamily: FONT_HEI,
+        fontSize: 52,
+        bold: true,
       }),
     ];
     return finish(doc, frame, nodes);
@@ -158,7 +166,7 @@ const sigVibeScriptOcean: BuiltinTemplate = {
         fill: 'linear-gradient(90deg, rgba(250,246,238,0.3) 0%, rgba(250,246,238,0.1) 55%, rgba(250,246,238,0) 100%)',
         name: '沙带晕',
       }),
-      makeRoleText(frameId, 'meta', '马尔代夫  ·  航拍', left, 172, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '空中浪线  ·  航拍', left, 172, XHS_SIG_RAMP, {
         name: '地点',
         color: 'rgba(14,26,34,0.56)',
         fontFamily: FONT_META,
@@ -229,7 +237,7 @@ const sigTypeCollisionField: BuiltinTemplate = {
         fill: 'linear-gradient(180deg, rgba(10,6,4,0) 0%, rgba(10,6,4,0.55) 100%)',
         name: '刊脚晕',
       }),
-      makeRoleText(frameId, 'meta', 'N E O M   ·   H I S M A', W / 2, 168, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '沙脊旷野  ·  剪影', W / 2, 168, XHS_SIG_RAMP, {
         name: '地点',
         align: 'center',
         color: 'rgba(26,18,12,0.5)',
@@ -270,60 +278,58 @@ const sigTypeCollisionField: BuiltinTemplate = {
   },
 };
 
-/* 4 — polaroid scrap: two frames + one tape, quieter title */
+/* 4 — polaroid scrap: one hero frame + small overlap, Chinese masthead */
 const sigScrapPolaroid: BuiltinTemplate = {
-  ...sigMeta('sig-scrap-polaroid', '宝丽来拼贴', '白边相框 + 胶布 + 底栏标题', 'scrapbook'),
+  ...sigMeta('sig-scrap-polaroid', '宝丽来拼贴', '大相框 + 小叠片 + 纸场刊头', 'scrapbook'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
-    const bone = '#F4EDE3';
-    const ink = '#2A1F18';
-    const tape = '#C9A892';
+    const bone = '#EFE6DA';
+    const ink = '#1F1812';
+    const tape = '#B89578';
     const { doc, frameId } = emptyDoc('宝丽来拼贴', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', bone);
+    // Flowers + portrait — scrapbook diary, not coffee-as-decoration
     const a = await loadTemplateAsset('flowers');
-    const b = await loadTemplateAsset('still');
+    const b = await loadTemplateAsset('portrait');
     const nodes: SceneNode[] = [
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: bone, name: '底场' }),
-      ...makePolaroid(frameId, assets, a, {
-        x: 96,
-        y: 180,
-        width: 460,
-        height: 560,
-        deg: -5,
-        slotName: '槽位1',
+      makeRoleText(frameId, 'meta', '周末胶片  ·  02', 64, 88, XHS_SIG_RAMP, {
+        name: '刊头',
+        color: 'rgba(31,24,18,0.5)',
+        fontFamily: FONT_META,
+        fontSize: 16,
       }),
-      ...makePolaroid(frameId, assets, b, {
-        x: 480,
-        y: 360,
-        width: 440,
-        height: 540,
-        deg: 4,
-        slotName: '槽位2',
-      }),
-      makeTapeStrip(frameId, { x: 220, y: 160, width: 200, height: 36, fill: tape, deg: -14 }),
-      ...makePillBadge(frameId, {
-        x: 72,
-        y: 72,
-        width: 148,
-        height: 40,
-        fill: ink,
-        label: 'Diary',
-        labelColor: bone,
-        ramp: XHS_SIG_RAMP,
-        name: '标签',
-      }),
-      makeRoleText(frameId, 'display', '今日份浪漫', 72, H - 120, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '把光留住', 64, 148, XHS_SIG_RAMP, {
         name: '标题',
         color: ink,
         fontFamily: FONT_SONG,
-        fontSize: 48,
+        fontSize: 52,
       }),
-      makeRoleText(frameId, 'caption', 'scrapbook  ·  keep the light', 72, H - 60, XHS_SIG_RAMP, {
+      ...makePolaroid(frameId, assets, a, {
+        x: 110,
+        y: 240,
+        width: 620,
+        height: 780,
+        deg: -3.5,
+        footer: 64,
+        slotName: '槽位1',
+      }),
+      ...makePolaroid(frameId, assets, b, {
+        x: 560,
+        y: 620,
+        width: 380,
+        height: 480,
+        deg: 6,
+        footer: 48,
+        slotName: '槽位2',
+      }),
+      makeTapeStrip(frameId, { x: 280, y: 220, width: 180, height: 34, fill: tape, deg: -12 }),
+      makeRoleText(frameId, 'fang', '一束花，一次出门', 64, H - 72, XHS_SIG_RAMP, {
         name: '副标',
-        color: 'rgba(42,31,24,0.5)',
-        fontFamily: FONT_LATIN_SERIF,
-        fontSize: 20,
+        color: 'rgba(31,24,18,0.55)',
+        fontFamily: FONT_KAI,
+        fontSize: 22,
       }),
     ];
     return finish(doc, frame, nodes);
@@ -354,7 +360,7 @@ const sigQuoteDock: BuiltinTemplate = {
         fill: 'linear-gradient(180deg, rgba(14,8,28,0.5) 0%, rgba(14,8,28,0.22) 52%, rgba(14,8,28,0) 100%)',
         name: '天空晕',
       }),
-      makeRoleText(frameId, 'meta', 'W Ā N A K A   ·   B L U E   H O U R', W / 2, 172, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '湖树暮色  ·  蓝调时刻', W / 2, 172, XHS_SIG_RAMP, {
         name: '地点',
         align: 'center',
         color: 'rgba(255,248,255,0.72)',
@@ -387,105 +393,157 @@ const sigQuoteDock: BuiltinTemplate = {
   },
 };
 
-/* 6 — fitness grid: dark editorial */
+/* 6 — urban training log: honest street/concrete set, type-led plan */
 const sigGridFitness: BuiltinTemplate = {
-  ...sigMeta('sig-grid-fitness', '健身网格 · Train', '深色大图 + 2×2 网格', 'plog'),
+  ...sigMeta('sig-grid-fitness', '城市训练周记', '街景主图 + 训练清单（非健身房拼贴）', 'plog'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
     const ink = '#0E0E10';
     const bone = '#F2F0EA';
-    const accent = '#E8E2D0';
-    const { doc, frameId } = emptyDoc('健身网格', 'xhsNote');
+    const accent = '#C8BF9A';
+    const { doc, frameId } = emptyDoc('城市训练周记', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', ink);
+    // Honest urban set: street run atmosphere + concrete texture — not gym stock
     const hero = await loadTemplateAsset('street');
-    const g1 = await loadTemplateAsset('concrete');
-    const g2 = await loadTemplateAsset('bridge');
-    const g3 = await loadTemplateAsset('city');
-    const g4 = await loadTemplateAsset('architecture');
-    const pad = 40;
-    const heroH = 620;
+    const detail = await loadTemplateAsset('concrete');
+    const pad = 48;
+    const heroH = 640;
     const nodes: SceneNode[] = [
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: ink, name: '底场' }),
-      makeImageInRect(frameId, assets, hero, pad, 120, W - pad * 2, heroH, {
+      makeImageInRect(frameId, assets, hero, 0, 0, W, heroH, {
         name: '槽位1',
+        locked: true,
+        focusX: 0.5,
+        focusY: 0.35,
+      }),
+      makeVeil(frameId, {
+        x: 0,
+        y: heroH - 160,
+        width: W,
+        height: 160,
+        fill: 'linear-gradient(180deg, rgba(14,14,16,0) 0%, rgba(14,14,16,0.92) 100%)',
+        name: '衔接晕',
+      }),
+      makeImageInRect(frameId, assets, detail, pad, heroH + 28, 200, 200, {
+        name: '槽位2',
         mask: 'roundRect',
-        maskRadius: 8,
+        maskRadius: 6,
         locked: true,
       }),
-      ...makePhotoGrid(frameId, assets, [g1, g2, g3, g4], {
-        x: pad,
-        y: 120 + heroH + 20,
-        width: W - pad * 2,
-        height: 420,
-        cols: 2,
-        rows: 2,
-        gap: 12,
-        radius: 8,
+      makeRoleText(frameId, 'meta', '城市跑步  ·  第 12 周', pad, 72, XHS_SIG_RAMP, {
+        name: '刊头',
+        color: 'rgba(242,240,234,0.7)',
+        fontFamily: FONT_META,
+        fontSize: 16,
       }),
-      makeRoleText(frameId, 'latinDisplay', 'TRAIN', pad, 56, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '本周训练', pad, heroH - 56, XHS_SIG_RAMP, {
         name: '标题',
-        color: accent,
-        fontFamily: FONT_LATIN_DISPLAY,
+        color: bone,
+        fontFamily: FONT_HEI,
         fontSize: 48,
         bold: true,
       }),
-      makeRoleText(frameId, 'meta', '本周训练记录', W - pad, 64, XHS_SIG_RAMP, {
-        name: '副标',
-        align: 'right',
-        color: bone,
-        fontFamily: FONT_META,
-        fontSize: 18,
-      }),
     ];
+    const plan = [
+      { day: '一', item: '轻松跑 6 km' },
+      { day: '三', item: '间歇 8×400' },
+      { day: '五', item: '力量 + 核心' },
+      { day: '日', item: '长距离 14 km' },
+    ];
+    plan.forEach((row, i) => {
+      const y = heroH + 48 + i * 100;
+      nodes.push(
+        makeRoleText(frameId, 'meta', row.day, pad + 232, y + 8, XHS_SIG_RAMP, {
+          name: `日${i + 1}`,
+          color: accent,
+          fontFamily: FONT_META,
+          fontSize: 22,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'body', row.item, pad + 300, y + 10, XHS_SIG_RAMP, {
+          name: `条目${i + 1}`,
+          color: bone,
+          fontFamily: FONT_SANS,
+          fontSize: 28,
+        }),
+        makeLine(frameId, pad + 232, y + 64, W - pad * 2 - 232, 0, {
+          stroke: 'rgba(242,240,234,0.12)',
+          strokeWidth: 1,
+          name: `线${i + 1}`,
+          locked: true,
+        }),
+      );
+    });
     return finish(doc, frame, nodes);
   },
 };
 
-/* 7 — vlog: portrait slot + soft outline, no neon field */
+/* 7 — vlog cover: single neon night field + solid type (no outline / fake chrome / second photo) */
 const sigVlogBurst: BuiltinTemplate = {
-  ...sigMeta('sig-vlog-burst', '描边大字 · Vlog', '夜色底 + 中心人像槽 + 描边刊头', 'vibe'),
+  ...sigMeta('sig-vlog-burst', '夜出记录 · Vlog', '夜景全出血 + 实心刊头（单图诚实）', 'vibe'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
-    const { doc, frameId } = emptyDoc('描边大字 Vlog', 'xhsNote');
-    const frame = makeFrame(frameId, W, H, '笔记', '#121014');
-    const photo = await loadTemplateAsset('portrait');
-    const field = await loadTemplateAsset('city');
+    const bone = '#FFF8EC';
+    const { doc, frameId } = emptyDoc('夜出记录', 'xhsNote');
+    const frame = makeFrame(frameId, W, H, '笔记', '#0C0A10');
+    const field = await loadTemplateAsset('neon');
     const nodes: SceneNode[] = [
-      makeCoverImage(frameId, assets, field, W, H, { name: '底图', locked: true, opacity: 0.45 }),
+      makeCoverImage(frameId, assets, field, W, H, {
+        name: '底图',
+        locked: true,
+        focusX: 0.42,
+        focusY: 0.35,
+      }),
       makeVeil(frameId, {
         x: 0,
         y: 0,
         width: W,
-        height: H,
-        fill: 'rgba(12,10,16,0.55)',
-        name: '蒙版',
+        height: Math.round(H * 0.48),
+        fill: 'linear-gradient(180deg, rgba(8,6,14,0.55) 0%, rgba(8,6,14,0.18) 55%, rgba(8,6,14,0) 100%)',
+        name: '天空晕',
       }),
-      makeImageInRect(frameId, assets, photo, W / 2 - 240, H / 2 - 300, 480, 600, {
-        name: '槽位1',
-        mask: 'roundRect',
-        maskRadius: 12,
+      makeVeil(frameId, {
+        x: 0,
+        y: H - 280,
+        width: W,
+        height: 280,
+        fill: 'linear-gradient(180deg, rgba(8,6,14,0) 0%, rgba(8,6,14,0.72) 100%)',
+        name: '刊脚晕',
+      }),
+      makeRoleText(frameId, 'meta', 'EP. 07  ·  夜出', 56, 120, XHS_SIG_RAMP, {
+        name: '刊头',
+        color: 'rgba(255,248,236,0.72)',
+        fontFamily: FONT_META,
+        fontSize: 18,
+      }),
+      makeRoleText(frameId, 'display', '今天也要\n出门走走', 56, 260, XHS_SIG_RAMP, {
+        name: '标题',
+        color: bone,
+        fontFamily: FONT_HEI,
+        fontSize: 64,
+        bold: true,
+        lineHeight: 1.08,
+      }),
+      makeLine(frameId, 56, 410, 64, 0, {
+        stroke: 'rgba(255,248,236,0.45)',
+        strokeWidth: 2,
+        name: '对位线',
         locked: true,
       }),
-      makeOutlinedDisplayText(frameId, 'VLOG', W / 2, 160, {
-        fontSize: 108,
-        color: 'rgba(0,0,0,0)',
-        strokeColor: 'rgba(255,248,236,0.88)',
-        strokeWidth: 3,
-        fontFamily: FONT_LATIN_DISPLAY,
-        align: 'center',
-        name: '标题',
-      }),
-      makeRoleText(frameId, 'display', '今天也要出门', W / 2, H - 160, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'fang', '把路过写成一集', 56, 458, XHS_SIG_RAMP, {
         name: '副标',
-        align: 'center',
-        color: '#FFF8EC',
-        fontFamily: FONT_HEI,
-        fontSize: 40,
-        bold: true,
+        color: 'rgba(255,248,236,0.75)',
+        fontFamily: FONT_KAI,
+        fontSize: 24,
       }),
-      ...makeVideoChrome(frameId),
+      makeRoleText(frameId, 'meta', 'N I G H T   ·   W A L K', 56, H - 88, XHS_SIG_RAMP, {
+        name: '刊脚',
+        color: 'rgba(255,248,236,0.45)',
+        fontFamily: FONT_META,
+        fontSize: 15,
+      }),
     ];
     return finish(doc, frame, nodes);
   },
@@ -584,56 +642,99 @@ const sigChecklistTravel: BuiltinTemplate = {
   },
 };
 
-/* 9 — compare table */
+/* 9 — cafe tasting board: 2×2 photo scores (honest food set, no headphone mix) */
 const sigCompareTable: BuiltinTemplate = {
-  ...sigMeta('sig-compare-table', '四列测评表', '顶图行 + 属性对比网格', 'review'),
+  ...sigMeta('sig-compare-table', '本周探店测评', '2×2 美食格 + 分数叠层', 'review'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
-    const surface = '#FFFCF7';
-    const ink = '#1A1510';
-    const accent = '#8B5A3C';
-    const { doc, frameId } = emptyDoc('四列测评', 'xhsNote');
-    const frame = makeFrame(frameId, W, H, '笔记', '#EFE6DA');
+    const field = '#14110E';
+    const bone = '#FFF8F0';
+    const accent = '#E8C9A8';
+    const { doc, frameId } = emptyDoc('本周探店测评', 'xhsNote');
+    const frame = makeFrame(frameId, W, H, '笔记', field);
+    // Cohesive cafe/food set — never product headphones on a tasting card
     const imgs = await Promise.all([
-      loadTemplateAsset('product'),
       loadTemplateAsset('still'),
       loadTemplateAsset('food'),
       loadTemplateAsset('market'),
+      loadTemplateAsset('flowers'),
     ]);
+    const cards = [
+      { name: '手冲浅烘', score: '9.2', note: '果酸清亮' },
+      { name: '季节沙拉', score: '8.8', note: '口感利落' },
+      { name: '市集面包', score: '9.0', note: '外脆内软' },
+      { name: '花茶冷泡', score: '8.6', note: '尾韵干净' },
+    ];
+    const pad = 40;
+    const headH = 220;
+    const gap = 12;
+    const gridY = headH;
+    const gridH = H - gridY - pad;
+    const cellW = (W - pad * 2 - gap) / 2;
+    const cellH = (gridH - gap) / 2;
     const nodes: SceneNode[] = [
-      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: '#EFE6DA', name: '底场' }),
-      makeRoleText(frameId, 'display', '本周测评', 56, 80, XHS_SIG_RAMP, {
+      makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: field, name: '底场' }),
+      makeRoleText(frameId, 'meta', '探店笔记  ·  4 家', pad, 88, XHS_SIG_RAMP, {
+        name: '刊头',
+        color: 'rgba(255,248,240,0.55)',
+        fontFamily: FONT_META,
+        fontSize: 16,
+      }),
+      makeRoleText(frameId, 'display', '本周探店', pad, 156, XHS_SIG_RAMP, {
         name: '标题',
-        color: ink,
+        color: bone,
         fontFamily: FONT_HEI,
-        fontSize: 48,
+        fontSize: 52,
         bold: true,
       }),
-      makeRoleText(frameId, 'meta', 'side-by-side review', 56, 136, XHS_SIG_RAMP, {
-        name: '副标',
-        color: accent,
-        fontFamily: FONT_META,
-        fontSize: 18,
-      }),
-      ...makeCompareTable(frameId, assets, imgs, {
-        x: 40,
-        y: 190,
-        width: W - 80,
-        height: 1080,
-        headers: ['A 款', 'B 款', 'C 款', 'D 款'],
-        rows: [
-          ['口感实干', '香甜柔', '清爽甜', '浓郁醇'],
-          ['★★★★', '★★★', '★★★★', '★★★'],
-          ['日常', '礼物', '轻食', '分享'],
-          ['9.2', '8.6', '9.0', '8.8'],
-        ],
-        surface,
-        ink,
-        accent,
-        border: 'rgba(26,21,16,0.12)',
-      }),
     ];
+    cards.forEach((card, i) => {
+      const c = i % 2;
+      const r = Math.floor(i / 2);
+      const x = pad + c * (cellW + gap);
+      const y = gridY + r * (cellH + gap);
+      const img = imgs[i]!;
+      nodes.push(
+        makeImageInRect(frameId, assets, img, x, y, cellW, cellH, {
+          name: `槽位${i + 1}`,
+          mask: 'roundRect',
+          maskRadius: 8,
+          locked: true,
+          focusX: 0.5,
+          focusY: 0.4,
+        }),
+        makeVeil(frameId, {
+          x,
+          y: y + cellH - 140,
+          width: cellW,
+          height: 140,
+          fill: 'linear-gradient(180deg, rgba(10,8,6,0) 0%, rgba(10,8,6,0.88) 100%)',
+          name: `底晕${i + 1}`,
+        }),
+        makeRoleText(frameId, 'meta', card.score, x + 20, y + cellH - 88, XHS_SIG_RAMP, {
+          name: `分${i + 1}`,
+          color: accent,
+          fontFamily: FONT_META,
+          fontSize: 22,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'display', card.name, x + 20, y + cellH - 44, XHS_SIG_RAMP, {
+          name: `名${i + 1}`,
+          color: bone,
+          fontFamily: FONT_HEI,
+          fontSize: 26,
+          bold: true,
+        }),
+        makeRoleText(frameId, 'caption', card.note, x + cellW - 20, y + cellH - 44, XHS_SIG_RAMP, {
+          name: `注${i + 1}`,
+          align: 'right',
+          color: 'rgba(255,248,240,0.55)',
+          fontFamily: FONT_SANS,
+          fontSize: 16,
+        }),
+      );
+    });
     return finish(doc, frame, nodes);
   },
 };
@@ -655,10 +756,10 @@ const sigTravelListicle: BuiltinTemplate = {
       loadTemplateAsset('ocean'),
     ]);
     const labels = [
-      { place: '布拉伊湖', hook: '春' },
-      { place: '云海尖峰', hook: '冬' },
-      { place: '希斯马脊', hook: '秋' },
-      { place: '环礁浪线', hook: '夏' },
+      { place: '湖岸晨雾', hook: '春' },
+      { place: '雪线松林', hook: '冬' },
+      { place: '金色沙脊', hook: '秋' },
+      { place: '海岸浪线', hook: '夏' },
     ];
     const pad = 40;
     // Keep header clear of cover-crop overflow from grid images (oy bias paints above cell).
@@ -829,70 +930,111 @@ const sigMemoUiHabits: BuiltinTemplate = {
   },
 };
 
-/* 12 — promo price: dark commerce panel over product, restrained accent */
+/* 12 — promo: product hero (headphones) + clean price slab — photo matches SKU */
 const sigPromoPrice: BuiltinTemplate = {
-  ...sigMeta('sig-promo-price', '价签促销模块', '顶钩子 + 中价 + 底服务表', 'promo'),
+  ...sigMeta('sig-promo-price', '耳机套装价签', '产品主图 + 价签明细（图文一致）', 'promo'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
     const ink = '#0C0B0A';
     const bone = '#FFF8EC';
     const accent = '#C45C3A';
-    const { doc, frameId } = emptyDoc('价签促销', 'xhsNote');
+    const { doc, frameId } = emptyDoc('耳机套装价签', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', ink);
-    const photo = await loadTemplateAsset('still');
+    const photo = await loadTemplateAsset('product');
+    const heroH = 760;
     const nodes: SceneNode[] = [
-      makeCoverImage(frameId, assets, photo, W, H, { name: '底图', locked: true }),
+      makeImageInRect(frameId, assets, photo, 0, 0, W, heroH, {
+        name: '底图',
+        locked: true,
+        focusX: 0.5,
+        focusY: 0.45,
+      }),
       makeVeil(frameId, {
         x: 0,
-        y: 0,
+        y: heroH - 200,
         width: W,
-        height: H,
-        fill: 'linear-gradient(180deg, rgba(12,11,10,0.62) 0%, rgba(12,11,10,0.28) 42%, rgba(12,11,10,0.78) 100%)',
-        name: '蒙版',
+        height: 200,
+        fill: 'linear-gradient(180deg, rgba(12,11,10,0) 0%, rgba(12,11,10,0.55) 100%)',
+        name: '衔接晕',
       }),
-      makeRoleText(frameId, 'meta', 'LIMITED  ·  OFFER', 72, 96, XHS_SIG_RAMP, {
+      makeVeil(frameId, {
+        x: 0,
+        y: heroH - 40,
+        width: W,
+        height: H - heroH + 40,
+        fill: bone,
+        name: '价签区',
+      }),
+      makeRoleText(frameId, 'meta', '限时套装  ·  含礼盒', 56, 88, XHS_SIG_RAMP, {
         name: '标签',
-        color: 'rgba(255,248,236,0.7)',
+        color: 'rgba(255,248,236,0.78)',
         fontFamily: FONT_META,
-        fontSize: 18,
+        fontSize: 16,
       }),
-      makeRoleText(frameId, 'display', '年终限时', 72, 180, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '降噪耳机\n礼盒套装', 56, 180, XHS_SIG_RAMP, {
         name: '标题',
         color: bone,
         fontFamily: FONT_HEI,
-        fontSize: 64,
+        fontSize: 56,
+        bold: true,
+        lineHeight: 1.08,
+      }),
+      makeAccentBar(frameId, { x: 56, y: heroH + 36, width: 48, height: 5, fill: accent }),
+      makeRoleText(frameId, 'display', '¥1068', 56, heroH + 110, XHS_SIG_RAMP, {
+        name: '总价',
+        color: accent,
+        fontFamily: FONT_HEI,
+        fontSize: 56,
         bold: true,
       }),
-      makeRoleText(frameId, 'fang', '本季精选套装 · 含礼盒', 72, 250, XHS_SIG_RAMP, {
-        name: '提示',
-        color: 'rgba(255,248,236,0.65)',
-        fontFamily: FONT_KAI,
-        fontSize: 24,
-      }),
-      ...makePriceModule(frameId, {
-        x: 72,
-        y: 420,
-        width: W - 144,
-        height: 380,
-        price: '¥1068',
-        rows: [
-          { label: '主品耳机', price: '¥688' },
-          { label: '限时礼盒', price: '¥280' },
-          { label: '延保一年', price: '¥100' },
-        ],
-        surface: bone,
-        ink,
-        accent,
-      }),
-      makeRoleText(frameId, 'caption', '服务说明以店内为准', W / 2, H - 80, XHS_SIG_RAMP, {
-        name: '副标',
-        align: 'center',
-        color: 'rgba(255,248,236,0.5)',
-        fontFamily: FONT_SANS,
+      makeRoleText(frameId, 'meta', '套装价', W - 56, heroH + 118, XHS_SIG_RAMP, {
+        name: '价注',
+        align: 'right',
+        color: 'rgba(12,11,10,0.45)',
+        fontFamily: FONT_META,
         fontSize: 18,
       }),
     ];
+    const rows = [
+      { label: '主品耳机', price: '¥688' },
+      { label: '限时礼盒', price: '¥280' },
+      { label: '延保一年', price: '¥100' },
+    ];
+    rows.forEach((row, i) => {
+      const y = heroH + 200 + i * 72;
+      nodes.push(
+        makeLine(frameId, 56, y - 18, W - 112, 0, {
+          stroke: 'rgba(12,11,10,0.1)',
+          strokeWidth: 1,
+          name: `线${i + 1}`,
+          locked: true,
+        }),
+        makeRoleText(frameId, 'body', row.label, 56, y + 8, XHS_SIG_RAMP, {
+          name: `条目${i + 1}`,
+          color: ink,
+          fontFamily: FONT_SANS,
+          fontSize: 26,
+        }),
+        makeRoleText(frameId, 'body', row.price, W - 56, y + 8, XHS_SIG_RAMP, {
+          name: `价格${i + 1}`,
+          align: 'right',
+          color: ink,
+          fontFamily: FONT_META,
+          fontSize: 24,
+          bold: true,
+        }),
+      );
+    });
+    nodes.push(
+      makeRoleText(frameId, 'caption', '服务说明以店内为准', W / 2, H - 56, XHS_SIG_RAMP, {
+        name: '副标',
+        align: 'center',
+        color: 'rgba(12,11,10,0.4)',
+        fontFamily: FONT_SANS,
+        fontSize: 16,
+      }),
+    );
     return finish(doc, frame, nodes);
   },
 };

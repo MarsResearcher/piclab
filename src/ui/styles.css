@@ -597,13 +597,13 @@
 .template-chip-row {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 10px;
+  gap: 8px;
+  margin-bottom: 12px;
 }
 
 .template-chip-row.is-secondary {
-  margin-top: -2px;
-  margin-bottom: 14px;
+  margin-top: 0;
+  margin-bottom: 16px;
 }
 
 .template-chip {
@@ -613,9 +613,10 @@
   color: var(--muted);
   border-radius: 6px;
   height: 28px;
-  padding: 0 10px;
+  padding: 0 12px;
   font: inherit;
   font-size: 12px;
+  letter-spacing: 0.01em;
   cursor: pointer;
   transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
 }
@@ -2822,10 +2823,11 @@
 .props-panel {
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 12px;
   flex: 1;
   min-height: 0;
   overflow: auto;
+  padding-bottom: 8px;
   scrollbar-width: thin;
   scrollbar-color: color-mix(in srgb, var(--muted) 55%, transparent) transparent;
 }

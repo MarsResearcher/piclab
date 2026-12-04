@@ -5,6 +5,17 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.30] — 2026-12-04
+
+### Changed
+
+- Home「小红书精选」curated mix (scenic / photo / editorial) — no longer a wall of pale journal cards
+- Photo signatures redesigned: Plog, 宝丽来, Vlog, 城市训练周记, 耳机价签, 探店测评 — kill mismatched stock, outlined Latin, fake play bars
+- Text cards: FAQ denser full-width answers; compare as paired before/after rows; ending drops「赞收藏关注」; plain becomes editorial longform
+- Scenic copy honesty: drop unverified destination names (马尔代夫 / Wānaka / NEOM·HISMA / invented place labels)
+- README aligned to PRODUCT.md beachhead one-liner and current capabilities
+- Light chrome: category chip spacing, props panel breathing room; preview cache `v41`
+
 ## [0.1.29] — 2026-12-04
 
 ### Changed

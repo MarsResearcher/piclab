@@ -1171,10 +1171,10 @@ const XHS_CARD_THEME: Partial<Record<XhsCardTypeId, Partial<XhsTheme>>> = {
   compare: { skin: 'magazine', palette: 'inkMinimal', bg: 'solid', typeScale: 'md' },
   steps: { skin: 'classic', palette: 'clay', bg: 'solid', typeScale: 'md' },
   stats: { skin: 'bento', palette: 'mistBlue', bg: 'gradient', typeScale: 'md' },
-  faq: { skin: 'grid', palette: 'forest', bg: 'solid', typeScale: 'md' },
+  faq: { skin: 'magazine', palette: 'forest', bg: 'solid', typeScale: 'md' },
   checklist: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'md' },
   quote: { skin: 'magazine', palette: 'night', bg: 'solid', typeScale: 'lg' },
-  ending: { skin: 'classic', palette: 'clay', bg: 'solid', typeScale: 'md' },
+  ending: { skin: 'magazine', palette: 'inkMinimal', bg: 'solid', typeScale: 'md' },
 };
 
 function shelfTag(shelf: 'cover' | 'inner' | 'ending'): string {

@@ -71,6 +71,19 @@ const CATEGORY_CHIPS: { id: CategoryChip; label: string }[] = [
 ];
 
 const STYLE_TAGS = ['摄影', '编辑', '极简', '促销'] as const;
+
+/** Home「小红书精选」— varied best-of, not first-N journal cards. */
+const FEATURED_XHS_IDS = [
+  'builtin-xhs-sig-vibe-script-ocean',
+  'builtin-xhs-sig-plog-triptych',
+  'builtin-xhs-sig-quote-dock',
+  'builtin-xhs-sig-scrap-polaroid',
+  'builtin-xhs-sig-type-collision-field',
+  'builtin-xhs-sig-vlog-burst',
+  'builtin-xhs-sig-checklist-travel',
+  'builtin-xhs-sig-promo-price',
+] as const;
+
 const XHS_SHELF_TAGS = [
   { id: null as string | null, label: '全部' },
   { id: '签名', label: '视觉签名' },
@@ -397,10 +410,17 @@ export function TemplateSections({
     category === 'wechatCover' ||
     category === 'xhsNote';
 
+  /** Curated first-impression mix: scenic / photo-led / editorial — not a journal wall. */
   const featuredXhs = useMemo(() => {
     if (category !== 'all' || libraryTab !== 'builtin' || q || styleTag) return [];
+    const byId = new Map(builtins.map((t) => [t.id, t]));
+    const curated = FEATURED_XHS_IDS.map((id) => byId.get(id)).filter(
+      (t): t is BuiltinTemplate => Boolean(t),
+    );
+    if (curated.length >= 6) return curated.slice(0, 8);
+    // Fallback if ids drift: mix photography-tagged signatures first.
     return builtins
-      .filter((t) => t.sceneId === 'xhsNote' && t.tags?.includes('签名'))
+      .filter((t) => t.sceneId === 'xhsNote' && t.tags?.includes('签名') && t.tags.includes('摄影'))
       .slice(0, 8);
   }, [builtins, category, libraryTab, q, styleTag]);
 
