@@ -96,90 +96,59 @@ const posterFieldStack: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('旷野编辑', 'poster');
     const frame = makeFrame(frameId, W, H, '海报', '#0E1A14');
 
-    // ── field: full-bleed 青绿山野照片（顶部天空较亮，需渐变晕）──
+    // Bias crop upward so the calm sky band is deeper under the vertical title.
     const bg = makeCoverImage(frameId, assets, photo, W, H, {
       name: '山野底',
       locked: true,
+      focusX: 0.48,
+      focusY: 0.28,
     });
-    // 顶部竖向渐变晕：顶部最深 → 向下渐隐到 0。
-    // 覆盖标题区（y0-760），保证竖排大字在亮天空上有稳定对比度，
-    // 且不压死天空（比平铺色罩通透）。
+    // Stronger sky veil — contrast from value, not from type stroke.
     const topVeil = makeVeil(frameId, {
       x: 0,
       y: 0,
       width: W,
-      height: 760,
-      fill: 'linear-gradient(180deg, rgba(8,18,12,0.46) 0%, rgba(8,18,12,0.22) 42%, rgba(8,18,12,0.05) 78%, rgba(8,18,12,0) 100%)',
+      height: 820,
+      fill: 'linear-gradient(180deg, rgba(8,18,12,0.55) 0%, rgba(8,18,12,0.28) 38%, rgba(8,18,12,0.08) 72%, rgba(8,18,12,0) 100%)',
       name: '顶晕',
     });
-
-    // ── 顶部刊头：全大写 + 正字距（空格模拟）+ 细体 ────────
-    const issue = withHalo(
-      makeRoleText(frameId, 'meta', 'F I E L D   N O T E S   ·   V O L . 0 8', M, 80, RAMP_POSTER, {
-        color: bone,
-        fontFamily: FONT_META,
-        bold: false,
-        fontSize: 26,
-      }),
-      'rgba(8,18,12,0.55)',
-      3,
-    );
-    const date = withHalo(
-      makeRoleText(frameId, 'meta', '2 0 2 6 . 0 8', R, 80, RAMP_POSTER, {
-        color: 'rgba(255,248,236,0.78)',
-        align: 'right',
-        fontFamily: FONT_META,
-        bold: false,
-        fontSize: 26,
-      }),
-      'rgba(8,18,12,0.5)',
-      3,
-    );
-
-    // ── 主标题：竖排"旷野" 176px 楷书，lineHeight 拉开字距 ──
-    //    楷书（霞鹜文楷）= 为竖排而生的书法字体，笔画有粗细、有书卷气；
-    //    绝不能竖排得意黑（Smiley Sans Oblique 是斜体，竖排会倾斜发虚）
-    //    竖排大字 + 字距拉开 = 东方留白美学 + 向下延展的节奏
-    //    注意：竖排时 transform.x 是列中心，需 +fontSize/2 让字左缘贴左轴
-    // 竖排标题在亮天空上 → 渐变晕罩已保证对比，halo 减到 4px（楷书笔画细）
-    const zh = withHalo(
-      makeRoleText(frameId, 'display', '旷野', M + 88, 396, RAMP_POSTER, {
-        color: bone,
-        fontSize: 176,
-        fontFamily: FONT_SONG,
-        bold: false,
-        writingMode: 'vertical',
-        lineHeight: 1.34,
-      }),
-      'rgba(8,18,12,0.55)',
-      4,
-    );
-    // 对位：右侧横排 Playfair 细字（正字距空格模拟）——
-    //    横竖对比 × 中西对比 × 粗细对比，三种编辑式对比叠一层
-    //    注意：沙金在亮天空上对比度仅 1.05，必须用强 halo 立起来；
-    //    Playfair 优雅衬线不做 condense（压缩只适合黑体 display）
-    const en = withHalo(
-      makeRoleText(frameId, 'latinSerif', 'O P E N   F I E L D', M + 336, 468, RAMP_POSTER, {
-        color: sand,
-        fontFamily: FONT_LATIN_SERIF,
-        bold: false,
-        fontSize: 30,
-      }),
-      'rgba(8,18,12,0.7)',
-      4,
-    );
-    // 对位锚点：沙金细线连接竖排标题与英文
-    const enRule = makeLine(frameId, M + 336, 492, 96, 0, {
-      stroke: 'rgba(217,164,65,0.85)',
-      strokeWidth: 1.5,
-      name: '对位线',
-      locked: true,
+    // Narrow column veil behind vertical title so both glyphs read over rock if they kiss the ridge.
+    const titleVeil = makeVeil(frameId, {
+      x: M - 12,
+      y: 240,
+      width: 168,
+      height: 360,
+      fill: 'linear-gradient(90deg, rgba(8,18,12,0.42) 0%, rgba(8,18,12,0.18) 70%, rgba(8,18,12,0) 100%)',
+      name: '竖题晕',
     });
 
-    // ── 中部：照片呼吸 62%，不放任何元素 ──────────────────
+    // Masthead clears the top ~1/10 safe band.
+    const issue = makeRoleText(frameId, 'meta', 'F I E L D   N O T E S   ·   V O L . 0 8', M, 220, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.88)',
+      fontFamily: FONT_META,
+      bold: false,
+      fontSize: 22,
+    });
+    const date = makeRoleText(frameId, 'meta', '2 0 2 6 . 0 8', R, 220, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.72)',
+      align: 'right',
+      fontFamily: FONT_META,
+      bold: false,
+      fontSize: 22,
+    });
 
-    // ── 底部 25% 深墨绿排版板（与照片同色系协调）───────────
-    const panelY = Math.round(H * 0.75);
+    // Vertical Song in sky; column veil keeps contrast without outline.
+    const zh = makeRoleText(frameId, 'display', '旷野', M + 76, 340, RAMP_POSTER, {
+      color: bone,
+      fontSize: 128,
+      fontFamily: FONT_SONG,
+      bold: false,
+      writingMode: 'vertical',
+      lineHeight: 1.14,
+    });
+
+    // ── Mid photo breathes; Latin + verse live on the dark footer band ──
+    const panelY = Math.round(H * 0.72);
     const panel = makeVeil(frameId, {
       x: 0,
       y: panelY,
@@ -188,53 +157,62 @@ const posterFieldStack: BuiltinTemplate = {
       fill: '#14241C',
       name: '排版板',
     });
-    // 板顶发丝线（沙金 1px）—— 比索引带更克制高级
-    const topRule = makeLine(frameId, M, panelY + 24, W - M * 2, 0, {
-      stroke: 'rgba(217,164,65,0.5)',
+    const topRule = makeLine(frameId, M, panelY + 32, W - M * 2, 0, {
+      stroke: 'rgba(217,164,65,0.55)',
       strokeWidth: 1,
       name: '板顶线',
       locked: true,
     });
-    // 诗句 40px 文楷（行距 1.55 舒展）
+    const en = makeRoleText(frameId, 'latinSerif', 'O P E N   F I E L D', M, panelY + 88, RAMP_POSTER, {
+      color: sand,
+      fontFamily: FONT_LATIN_SERIF,
+      bold: false,
+      fontSize: 30,
+    });
+    const enRule = makeLine(frameId, M, panelY + 118, 80, 0, {
+      stroke: 'rgba(217,164,65,0.7)',
+      strokeWidth: 1.5,
+      name: '对位线',
+      locked: true,
+    });
     const verse = makeRoleText(
       frameId,
       'serifQuote',
       '把脚步放慢\n云才会停在肩上',
       M,
-      panelY + 100,
+      panelY + 196,
       RAMP_POSTER,
-      { color: bone, fontSize: 40, lineHeight: 1.55, fontFamily: FONT_SONG },
+      { color: bone, fontSize: 36, lineHeight: 1.48, fontFamily: FONT_SONG },
     );
-    // 板内分隔细线 —— 贴近诗句下缘，形成紧凑"诗句块"（编辑式呼吸留白在中段）
-    const innerRule = makeLine(frameId, M, panelY + 180, W - M * 2, 0, {
-      stroke: 'rgba(255,248,236,0.18)',
+    const innerRule = makeLine(frameId, M, panelY + 300, W - M * 2, 0, {
+      stroke: 'rgba(255,248,236,0.16)',
       strokeWidth: 1,
       name: '板内线',
       locked: true,
     });
-    // 底部信息行（24px 全大写正字距，贴板底留白均衡）
-    const barL = makeRoleText(frameId, 'meta', 'P I C L A B   ·   W E E K E N D', M, panelY + 388, RAMP_POSTER, {
-      color: 'rgba(255,248,236,0.72)',
+    const barL = makeRoleText(frameId, 'meta', 'P I C L A B   ·   W E E K E N D', M, panelY + 416, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.7)',
       fontFamily: FONT_META,
-      fontSize: 24,
+      fontSize: 22,
     });
-    const barR = makeRoleText(frameId, 'caption', '田埂 · 晨雾 · 远峰', R, panelY + 388, RAMP_POSTER, {
-      color: 'rgba(255,248,236,0.62)',
+    const barR = makeRoleText(frameId, 'caption', '田埂 · 晨雾 · 远峰', R, panelY + 416, RAMP_POSTER, {
+      color: 'rgba(255,248,236,0.58)',
       align: 'right',
       fontFamily: FONT_FANG,
-      fontSize: 24,
+      fontSize: 22,
     });
 
     return finish(doc, frame, [
       bg,
       topVeil,
+      titleVeil,
       issue,
       date,
       zh,
-      en,
-      enRule,
       panel,
       topRule,
+      en,
+      enRule,
       verse,
       innerRule,
       barL,

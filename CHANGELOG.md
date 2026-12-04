@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.28] — 2026-12-04
+
+### Changed
+
+- Scenic craft refinement: drop outline/halo crutches; seat type in calm sky / sand / footer bands with veil + weight contrast
+- Travel checklist title moves into luminous sky (dark Hei, no stroke); pack list spacing tightened
+- Wanaka quote / ridge / 旷野 poster / ocean / seasons listicle: hierarchy, safe margins, caption veils, and crop focus polished
+- Preview thumb cache bumped to `v39`
+
 ## [0.1.27] — 2026-12-04
 
 ### Changed

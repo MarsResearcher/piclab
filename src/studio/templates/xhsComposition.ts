@@ -215,6 +215,9 @@ export function makePhotoGrid(
             mask: opts.radius ? 'roundRect' : 'none',
             maskRadius: opts.radius,
             locked: true,
+            // Top-align cover crop so cells don't paint above their box and bury headers.
+            focusX: 0.5,
+            focusY: 0,
           },
         ),
       );

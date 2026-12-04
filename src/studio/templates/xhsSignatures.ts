@@ -9,7 +9,7 @@ import { emptyDoc, makeFrame, makeLine, makeShape } from '../scenes/helpers';
 import type { BuiltinBuildContext, BuiltinTemplate } from './types';
 import { loadTemplateAsset, makeCoverImage, makeImageInRect } from './templateAssets';
 import { makeVeil } from './templateCraft';
-import { makeRoleText, withHalo } from './templateType';
+import { makeRoleText } from './templateType';
 import { makeAccentBar, makeNumberBadge, makePillBadge } from './xhsCraft';
 import {
   FONT_HEI,
@@ -138,6 +138,7 @@ const sigVibeScriptOcean: BuiltinTemplate = {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
     const ink = '#0E1A22';
+    const left = 80;
     const { doc, frameId } = emptyDoc('航拍海岸', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', '#0A1820');
     const photo = await loadTemplateAsset('ocean');
@@ -146,47 +147,47 @@ const sigVibeScriptOcean: BuiltinTemplate = {
       makeCoverImage(frameId, assets, photo, W, H, {
         name: '底图',
         locked: true,
-        focusX: 0.32,
-        focusY: 0.5,
+        focusX: 0.28,
+        focusY: 0.48,
       }),
       makeVeil(frameId, {
         x: 0,
         y: 0,
-        width: Math.round(W * 0.46),
+        width: Math.round(W * 0.5),
         height: H,
-        fill: 'linear-gradient(90deg, rgba(250,246,238,0.22) 0%, rgba(250,246,238,0.08) 55%, rgba(250,246,238,0) 100%)',
+        fill: 'linear-gradient(90deg, rgba(250,246,238,0.3) 0%, rgba(250,246,238,0.1) 55%, rgba(250,246,238,0) 100%)',
         name: '沙带晕',
       }),
-      makeRoleText(frameId, 'meta', '马尔代夫  ·  航拍', 64, 168, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '马尔代夫  ·  航拍', left, 172, XHS_SIG_RAMP, {
         name: '地点',
-        color: 'rgba(14,26,34,0.62)',
+        color: 'rgba(14,26,34,0.56)',
         fontFamily: FONT_META,
-        fontSize: 18,
+        fontSize: 16,
       }),
-      makeRoleText(frameId, 'display', '跟浪线走', 64, 280, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '跟浪线走', left, 264, XHS_SIG_RAMP, {
         name: '标题',
         color: ink,
         fontFamily: FONT_HEI,
         fontSize: 72,
         bold: true,
       }),
-      makeLine(frameId, 64, 332, 96, 0, {
-        stroke: 'rgba(14,26,34,0.35)',
+      makeLine(frameId, left, 312, 80, 0, {
+        stroke: 'rgba(14,26,34,0.3)',
         strokeWidth: 2,
         name: '对位线',
         locked: true,
       }),
-      makeRoleText(frameId, 'fang', '把假期写成一条白线', 64, 380, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'fang', '把假期写成一条白线', left, 358, XHS_SIG_RAMP, {
         name: '副标',
-        color: 'rgba(14,26,34,0.55)',
+        color: 'rgba(14,26,34,0.5)',
         fontFamily: FONT_KAI,
         fontSize: 24,
       }),
-      makeRoleText(frameId, 'meta', 'COAST  ·  NOTE', 64, H - 96, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', 'C O A S T   ·   N O T E', left, H - 148, XHS_SIG_RAMP, {
         name: '刊脚',
         color: 'rgba(14,26,34,0.4)',
         fontFamily: FONT_META,
-        fontSize: 16,
+        fontSize: 15,
       }),
     ];
     return finish(doc, frame, nodes);
@@ -204,61 +205,66 @@ const sigTypeCollisionField: BuiltinTemplate = {
     const { doc, frameId } = emptyDoc('脊线宣言', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', '#1C1410');
     const photo = await loadTemplateAsset('desert');
+    // Bias slightly upward so the quiet sky band is deeper for the type stack.
     const nodes: SceneNode[] = [
       makeCoverImage(frameId, assets, photo, W, H, {
         name: '底图',
         locked: true,
-        focusX: 0.55,
-        focusY: 0.42,
+        focusX: 0.48,
+        focusY: 0.18,
       }),
       makeVeil(frameId, {
         x: 0,
         y: 0,
         width: W,
-        height: Math.round(H * 0.52),
-        fill: 'linear-gradient(180deg, rgba(255,244,230,0.18) 0%, rgba(255,244,230,0.06) 55%, rgba(255,244,230,0) 100%)',
+        height: Math.round(H * 0.44),
+        fill: 'linear-gradient(180deg, rgba(255,244,230,0.24) 0%, rgba(255,244,230,0.08) 58%, rgba(255,244,230,0) 100%)',
         name: '天空晕',
       }),
-      makeRoleText(frameId, 'meta', 'NEOM  ·  HISMA', W / 2, 168, XHS_SIG_RAMP, {
+      makeVeil(frameId, {
+        x: 0,
+        y: H - 168,
+        width: W,
+        height: 168,
+        fill: 'linear-gradient(180deg, rgba(10,6,4,0) 0%, rgba(10,6,4,0.55) 100%)',
+        name: '刊脚晕',
+      }),
+      makeRoleText(frameId, 'meta', 'N E O M   ·   H I S M A', W / 2, 168, XHS_SIG_RAMP, {
         name: '地点',
         align: 'center',
-        color: 'rgba(26,18,12,0.55)',
+        color: 'rgba(26,18,12,0.5)',
         fontFamily: FONT_META,
-        fontSize: 18,
+        fontSize: 15,
       }),
-      makeRoleText(frameId, 'display', '这一年\n向外走', W / 2, 320, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '这一年\n向外走', W / 2, 268, XHS_SIG_RAMP, {
         name: '标题',
         align: 'center',
         color: ink,
         fontFamily: FONT_HEI,
-        fontSize: 88,
+        fontSize: 72,
         bold: true,
-        lineHeight: 1.12,
+        lineHeight: 1.05,
       }),
-      makeLine(frameId, W / 2 - 36, 520, 72, 0, {
-        stroke: 'rgba(26,18,12,0.35)',
-        strokeWidth: 2,
+      makeLine(frameId, W / 2 - 22, 378, 44, 0, {
+        stroke: 'rgba(26,18,12,0.28)',
+        strokeWidth: 1.5,
         name: '对位线',
         locked: true,
       }),
-      makeRoleText(frameId, 'fang', '把脚印留在脊线上', W / 2, 568, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'fang', '把脚印留在脊线上', W / 2, 412, XHS_SIG_RAMP, {
         name: '副标',
         align: 'center',
-        color: 'rgba(26,18,12,0.58)',
+        color: 'rgba(26,18,12,0.64)',
         fontFamily: FONT_KAI,
-        fontSize: 24,
+        fontSize: 21,
       }),
-      withHalo(
-        makeRoleText(frameId, 'meta', 'OPEN RIDGE  ·  2026', W / 2, H - 110, XHS_SIG_RAMP, {
-          name: '刊脚',
-          align: 'center',
-          color: bone,
-          fontFamily: FONT_META,
-          fontSize: 16,
-        }),
-        'rgba(12,8,6,0.55)',
-        3,
-      ),
+      makeRoleText(frameId, 'meta', 'O P E N   R I D G E   ·   2 0 2 6', W / 2, H - 128, XHS_SIG_RAMP, {
+        name: '刊脚',
+        align: 'center',
+        color: bone,
+        fontFamily: FONT_META,
+        fontSize: 15,
+      }),
     ];
     return finish(doc, frame, nodes);
   },
@@ -330,7 +336,6 @@ const sigQuoteDock: BuiltinTemplate = {
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
-    const bone = '#F4ECF8';
     const { doc, frameId } = emptyDoc('湖树暮色', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', '#1A1424');
     const photo = await loadTemplateAsset('mist');
@@ -338,49 +343,41 @@ const sigQuoteDock: BuiltinTemplate = {
       makeCoverImage(frameId, assets, photo, W, H, {
         name: '底图',
         locked: true,
-        focusX: 0.62,
-        focusY: 0.4,
+        focusX: 0.55,
+        focusY: 0.28,
       }),
       makeVeil(frameId, {
         x: 0,
         y: 0,
         width: W,
-        height: Math.round(H * 0.48),
-        fill: 'linear-gradient(180deg, rgba(20,12,36,0.28) 0%, rgba(20,12,36,0.08) 70%, rgba(20,12,36,0) 100%)',
+        height: Math.round(H * 0.44),
+        fill: 'linear-gradient(180deg, rgba(14,8,28,0.5) 0%, rgba(14,8,28,0.22) 52%, rgba(14,8,28,0) 100%)',
         name: '天空晕',
       }),
-      makeRoleText(frameId, 'meta', 'WĀNAKA  ·  BLUE HOUR', W / 2, 156, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', 'W Ā N A K A   ·   B L U E   H O U R', W / 2, 172, XHS_SIG_RAMP, {
         name: '地点',
         align: 'center',
-        color: 'rgba(244,236,248,0.72)',
+        color: 'rgba(255,248,255,0.72)',
         fontFamily: FONT_META,
-        fontSize: 17,
+        fontSize: 15,
       }),
-      withHalo(
-        makeRoleText(frameId, 'display', '等风来', W / 2, 280, XHS_SIG_RAMP, {
-          name: '标题',
-          align: 'center',
-          color: bone,
-          fontFamily: FONT_HEI,
-          fontSize: 80,
-          bold: true,
-        }),
-        'rgba(16,10,28,0.45)',
-        4,
-      ),
-      withHalo(
-        makeRoleText(frameId, 'fang', '湖面比心情更平静', W / 2, 372, XHS_SIG_RAMP, {
-          name: '副标',
-          align: 'center',
-          color: 'rgba(244,236,248,0.78)',
-          fontFamily: FONT_KAI,
-          fontSize: 26,
-        }),
-        'rgba(16,10,28,0.4)',
-        3,
-      ),
-      makeLine(frameId, W / 2 - 28, 420, 56, 0, {
-        stroke: 'rgba(244,236,248,0.45)',
+      makeRoleText(frameId, 'display', '等风来', W / 2, 272, XHS_SIG_RAMP, {
+        name: '标题',
+        align: 'center',
+        color: '#FFFFFF',
+        fontFamily: FONT_SANS,
+        fontSize: 72,
+        bold: true,
+      }),
+      makeRoleText(frameId, 'fang', '湖面比心情更平静', W / 2, 348, XHS_SIG_RAMP, {
+        name: '副标',
+        align: 'center',
+        color: 'rgba(255,250,255,0.92)',
+        fontFamily: FONT_SANS,
+        fontSize: 24,
+      }),
+      makeLine(frameId, W / 2 - 22, 392, 44, 0, {
+        stroke: 'rgba(255,250,255,0.4)',
         strokeWidth: 1.5,
         name: '对位线',
         locked: true,
@@ -503,72 +500,75 @@ const sigChecklistTravel: BuiltinTemplate = {
     const surface = '#F7F3EA';
     const ink = '#141A22';
     const accent = '#3D5A6C';
+    const left = 56;
     const { doc, frameId } = emptyDoc('海拔清单', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', '#1A2430');
     const photo = await loadTemplateAsset('alpine');
+    // Bias hard to sky: title lives in the luminous band above the ridge, never on peaks.
     const heroH = 560;
     const nodes: SceneNode[] = [
       makeImageInRect(frameId, assets, photo, 0, 0, W, heroH, {
         name: '底图',
         locked: true,
-        focusX: 0.4,
-        focusY: 0.35,
+        focusX: 0.38,
+        focusY: 0.06,
       }),
       makeVeil(frameId, {
         x: 0,
         y: 0,
         width: W,
-        height: heroH,
-        fill: 'linear-gradient(180deg, rgba(12,18,28,0.2) 0%, rgba(12,18,28,0) 45%, rgba(12,18,28,0.35) 100%)',
-        name: '顶图晕',
+        height: Math.round(heroH * 0.38),
+        fill: 'linear-gradient(180deg, rgba(247,243,234,0.28) 0%, rgba(247,243,234,0.1) 65%, rgba(247,243,234,0) 100%)',
+        name: '天空晕',
       }),
-      withHalo(
-        makeRoleText(frameId, 'meta', 'ABOVE CLOUDS  ·  3100m', 56, 148, XHS_SIG_RAMP, {
-          name: '地点',
-          color: 'rgba(247,243,234,0.85)',
-          fontFamily: FONT_META,
-          fontSize: 17,
-        }),
-        'rgba(10,14,22,0.45)',
-        3,
-      ),
-      withHalo(
-        makeRoleText(frameId, 'display', '上山前清单', 56, 230, XHS_SIG_RAMP, {
-          name: '顶标',
-          color: '#F7F3EA',
-          fontFamily: FONT_HEI,
-          fontSize: 44,
-          bold: true,
-        }),
-        'rgba(10,14,22,0.5)',
-        4,
-      ),
       makeVeil(frameId, {
         x: 0,
-        y: heroH - 36,
+        y: heroH - 120,
         width: W,
-        height: H - heroH + 36,
+        height: 120,
+        fill: 'linear-gradient(180deg, rgba(20,26,34,0) 0%, rgba(20,26,34,0.28) 100%)',
+        name: '衔接晕',
+      }),
+      makeRoleText(frameId, 'meta', 'A B O V E   C L O U D S   ·   3 1 0 0 m', left, 160, XHS_SIG_RAMP, {
+        name: '地点',
+        color: 'rgba(20,26,34,0.58)',
+        fontFamily: FONT_META,
+        fontSize: 15,
+      }),
+      makeRoleText(frameId, 'display', '上山前清单', left, 218, XHS_SIG_RAMP, {
+        name: '顶标',
+        color: ink,
+        fontFamily: FONT_HEI,
+        fontSize: 44,
+        bold: true,
+      }),
+      makeVeil(frameId, {
+        x: 0,
+        y: heroH - 28,
+        width: W,
+        height: H - heroH + 28,
         fill: surface,
         name: '信息卡',
       }),
-      makeAccentBar(frameId, { x: 56, y: heroH + 28, width: 64, height: 6, fill: accent }),
-      makeRoleText(frameId, 'display', '高海拔周末包', 56, heroH + 88, XHS_SIG_RAMP, {
+      makeAccentBar(frameId, { x: left, y: heroH + 20, width: 56, height: 5, fill: accent }),
+      makeRoleText(frameId, 'display', '高海拔周末包', left, heroH + 72, XHS_SIG_RAMP, {
         name: '标题',
         color: ink,
         fontFamily: FONT_HEI,
-        fontSize: 40,
+        fontSize: 36,
         bold: true,
       }),
-      makeRoleText(frameId, 'caption', 'pack list  ·  before the ridge', 56, heroH + 136, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'caption', 'pack list  ·  before the ridge', left, heroH + 116, XHS_SIG_RAMP, {
         name: '副标',
-        color: 'rgba(20,26,34,0.48)',
+        color: 'rgba(20,26,34,0.45)',
         fontFamily: FONT_META,
-        fontSize: 17,
+        fontSize: 16,
       }),
       ...makeChecklistRows(frameId, {
-        x: 56,
-        y: heroH + 196,
-        width: W - 112,
+        x: left,
+        y: heroH + 168,
+        width: W - left * 2,
+        rowH: 66,
         items: [
           '冲锋衣 + 薄抓绒',
           '头灯 / 备用电池',
@@ -661,30 +661,12 @@ const sigTravelListicle: BuiltinTemplate = {
       { place: '环礁浪线', hook: '夏' },
     ];
     const pad = 40;
-    const gridY = 240;
-    const gridH = H - gridY - 56;
-    const gap = 14;
+    // Keep header clear of cover-crop overflow from grid images (oy bias paints above cell).
+    const gridY = 304;
+    const gridH = H - gridY - 44;
+    const gap = 10;
     const nodes: SceneNode[] = [
       makeVeil(frameId, { x: 0, y: 0, width: W, height: H, fill: field, name: '底场' }),
-      makeRoleText(frameId, 'meta', 'ESCAPE MAP  ·  4 STOPS', pad, 72, XHS_SIG_RAMP, {
-        name: '刊头',
-        color: 'rgba(244,240,230,0.55)',
-        fontFamily: FONT_META,
-        fontSize: 16,
-      }),
-      makeRoleText(frameId, 'display', '四季四站', pad, 140, XHS_SIG_RAMP, {
-        name: '标题',
-        color: ink,
-        fontFamily: FONT_HEI,
-        fontSize: 56,
-        bold: true,
-      }),
-      makeRoleText(frameId, 'fang', '挑一个天气就出发', pad, 196, XHS_SIG_RAMP, {
-        name: '副标',
-        color: 'rgba(244,240,230,0.55)',
-        fontFamily: FONT_KAI,
-        fontSize: 22,
-      }),
       ...makePhotoGrid(frameId, assets, imgs, {
         x: pad,
         y: gridY,
@@ -693,9 +675,31 @@ const sigTravelListicle: BuiltinTemplate = {
         cols: 2,
         rows: 2,
         gap,
-        radius: 8,
+        radius: 6,
       }),
     ];
+    // Paint header + captions after photos so cover overflow cannot bury type.
+    nodes.push(
+      makeRoleText(frameId, 'meta', 'E S C A P E   M A P   ·   4   S T O P S', pad, 168, XHS_SIG_RAMP, {
+        name: '刊头',
+        color: 'rgba(244,240,230,0.55)',
+        fontFamily: FONT_META,
+        fontSize: 14,
+      }),
+      makeRoleText(frameId, 'display', '四季四站', pad, 232, XHS_SIG_RAMP, {
+        name: '标题',
+        color: ink,
+        fontFamily: FONT_HEI,
+        fontSize: 58,
+        bold: true,
+      }),
+      makeRoleText(frameId, 'fang', '挑一个天气就出发', pad, 286, XHS_SIG_RAMP, {
+        name: '副标',
+        color: 'rgba(244,240,230,0.55)',
+        fontFamily: FONT_KAI,
+        fontSize: 20,
+      }),
+    );
     const cellW = (W - pad * 2 - gap) / 2;
     const cellH = (gridH - gap) / 2;
     labels.forEach((lab, i) => {
@@ -703,26 +707,27 @@ const sigTravelListicle: BuiltinTemplate = {
       const r = Math.floor(i / 2);
       const cx = pad + c * (cellW + gap);
       const cy = gridY + r * (cellH + gap);
+      const inset = 24;
       nodes.push(
         makeVeil(frameId, {
           x: cx,
-          y: cy + cellH - 88,
+          y: cy + cellH - 124,
           width: cellW,
-          height: 88,
-          fill: 'linear-gradient(180deg, rgba(18,22,28,0) 0%, rgba(18,22,28,0.72) 100%)',
+          height: 124,
+          fill: 'linear-gradient(180deg, rgba(10,12,16,0) 0%, rgba(10,12,16,0.58) 42%, rgba(10,12,16,0.9) 100%)',
           name: `底晕${i + 1}`,
         }),
-        makeRoleText(frameId, 'meta', lab.hook, cx + 20, cy + cellH - 52, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'meta', lab.hook, cx + inset, cy + cellH - 64, XHS_SIG_RAMP, {
           name: `季${i + 1}`,
-          color: 'rgba(244,240,230,0.55)',
+          color: 'rgba(244,240,230,0.72)',
           fontFamily: FONT_META,
-          fontSize: 15,
+          fontSize: 14,
         }),
-        makeRoleText(frameId, 'display', lab.place, cx + 20, cy + cellH - 22, XHS_SIG_RAMP, {
+        makeRoleText(frameId, 'display', lab.place, cx + inset, cy + cellH - 28, XHS_SIG_RAMP, {
           name: `地点${i + 1}`,
           color: ink,
           fontFamily: FONT_HEI,
-          fontSize: 24,
+          fontSize: 26,
           bold: true,
         }),
       );
