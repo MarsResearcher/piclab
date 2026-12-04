@@ -93,9 +93,9 @@ const sigPlogTriptych: BuiltinTemplate = {
     const H = XHS_SIG_H;
     const { doc, frameId } = emptyDoc('三横条 Plog', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', '#1A1510');
-    // Warm-tone set: coffee / food / market — same daylight family
-    const a = await loadTemplateAsset('still');
-    const b = await loadTemplateAsset('food');
+    // Warm-tone set: food / coffee / market — bowl reads as hero band
+    const a = await loadTemplateAsset('food');
+    const b = await loadTemplateAsset('still');
     const c = await loadTemplateAsset('market');
     const gap = 10;
     const band = (H - gap * 2) / 3;
