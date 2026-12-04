@@ -34,7 +34,6 @@ import {
   FONT_HEI,
   FONT_KAI,
   FONT_LATIN_DISPLAY,
-  FONT_LATIN_SANS,
   FONT_LATIN_SERIF,
   FONT_META,
   FONT_MONO,
@@ -805,7 +804,7 @@ const socialQuoteCover: BuiltinTemplate = {
     });
 
     // reading path: mark (120) → quote (48) → credit (20)
-    const issue = makeRoleText(frameId, 'meta', 'NIGHT NOTE  ·  03', 56, 76, RAMP_SQUARE, {
+    const issue = makeRoleText(frameId, 'meta', '\u591c\u57ce\u91d1\u53e5  \u00b7  03', 56, 76, RAMP_SQUARE, {
       color: gold,
       fontFamily: FONT_META,
       bold: true,
@@ -1164,13 +1163,13 @@ const wechatSubSquare: BuiltinTemplate = {
  * ═══════════════════════════════════════════════════════════ */
 const XHS_CARD_THEME: Partial<Record<XhsCardTypeId, Partial<XhsTheme>>> = {
   cover: { skin: 'bigType', palette: 'night', bg: 'solid', typeScale: 'lg' },
-  body: { skin: 'classic', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
+  body: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
   plain: { skin: 'memoPaper', palette: 'inkMinimal', bg: 'rules', typeScale: 'md' },
   summary: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
-  tips: { skin: 'bento', palette: 'forest', bg: 'solid', typeScale: 'md' },
+  tips: { skin: 'magazine', palette: 'forest', bg: 'solid', typeScale: 'md' },
   compare: { skin: 'magazine', palette: 'inkMinimal', bg: 'solid', typeScale: 'md' },
   steps: { skin: 'classic', palette: 'clay', bg: 'solid', typeScale: 'md' },
-  stats: { skin: 'bento', palette: 'mistBlue', bg: 'gradient', typeScale: 'md' },
+  stats: { skin: 'magazine', palette: 'mistBlue', bg: 'solid', typeScale: 'md' },
   faq: { skin: 'magazine', palette: 'forest', bg: 'solid', typeScale: 'md' },
   checklist: { skin: 'memoPaper', palette: 'amber', bg: 'rules', typeScale: 'md' },
   quote: { skin: 'magazine', palette: 'night', bg: 'solid', typeScale: 'lg' },
@@ -1250,11 +1249,11 @@ const xhsProductSquare: BuiltinTemplate = {
       cornerRadius: 6,
       name: '标签',
     });
-    const tagT = makeRoleText(frameId, 'meta', 'NEW', 112, 72, RAMP_SQUARE, {
+    const tagT = makeRoleText(frameId, 'meta', '新品', 112, 72, RAMP_SQUARE, {
       color: bone,
       align: 'center',
       fontSize: 20,
-      fontFamily: FONT_LATIN_SANS,
+      fontFamily: FONT_META,
       bold: true,
     });
     const bar = makeVeil(frameId, {

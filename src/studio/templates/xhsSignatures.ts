@@ -393,9 +393,9 @@ const sigQuoteDock: BuiltinTemplate = {
   },
 };
 
-/* 6 — urban training log: honest street/concrete set, type-led plan */
+/* 6 — urban training log: honest run + lift plates (not city aerial / hallway) */
 const sigGridFitness: BuiltinTemplate = {
-  ...sigMeta('sig-grid-fitness', '城市训练周记', '街景主图 + 训练清单（非健身房拼贴）', 'plog'),
+  ...sigMeta('sig-grid-fitness', '城市训练周记', '跑道主图 + 力量细节 + 周计划', 'plog'),
   build: async ({ assets }: BuiltinBuildContext) => {
     const W = XHS_SIG_W;
     const H = XHS_SIG_H;
@@ -404,9 +404,9 @@ const sigGridFitness: BuiltinTemplate = {
     const accent = '#C8BF9A';
     const { doc, frameId } = emptyDoc('城市训练周记', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', ink);
-    // Honest urban set: street run atmosphere + concrete texture — not gym stock
-    const hero = await loadTemplateAsset('street');
-    const detail = await loadTemplateAsset('concrete');
+    // Honest movement set — track runners + barbell detail
+    const hero = await loadTemplateAsset('run');
+    const detail = await loadTemplateAsset('lift');
     const pad = 48;
     const heroH = 640;
     const nodes: SceneNode[] = [
@@ -415,7 +415,7 @@ const sigGridFitness: BuiltinTemplate = {
         name: '槽位1',
         locked: true,
         focusX: 0.5,
-        focusY: 0.35,
+        focusY: 0.45,
       }),
       makeVeil(frameId, {
         x: 0,
@@ -430,6 +430,8 @@ const sigGridFitness: BuiltinTemplate = {
         mask: 'roundRect',
         maskRadius: 6,
         locked: true,
+        focusX: 0.5,
+        focusY: 0.55,
       }),
       makeRoleText(frameId, 'meta', '城市跑步  ·  第 12 周', pad, 72, XHS_SIG_RAMP, {
         name: '刊头',
@@ -642,7 +644,7 @@ const sigChecklistTravel: BuiltinTemplate = {
   },
 };
 
-/* 9 — cafe tasting board: 2×2 photo scores (honest food set, no headphone mix) */
+/* 9 — cafe tasting board: dedicated cafe plates (never share Plog/Polaroid stock) */
 const sigCompareTable: BuiltinTemplate = {
   ...sigMeta('sig-compare-table', '本周探店测评', '2×2 美食格 + 分数叠层', 'review'),
   build: async ({ assets }: BuiltinBuildContext) => {
@@ -653,18 +655,18 @@ const sigCompareTable: BuiltinTemplate = {
     const accent = '#E8C9A8';
     const { doc, frameId } = emptyDoc('本周探店测评', 'xhsNote');
     const frame = makeFrame(frameId, W, H, '笔记', field);
-    // Cohesive cafe/food set — never product headphones on a tasting card
+    // Own cafe set — bakery / drink / noodles / dessert (not Plog food/still/market)
     const imgs = await Promise.all([
-      loadTemplateAsset('still'),
-      loadTemplateAsset('food'),
-      loadTemplateAsset('market'),
-      loadTemplateAsset('flowers'),
+      loadTemplateAsset('noodles'),
+      loadTemplateAsset('bakery'),
+      loadTemplateAsset('drink'),
+      loadTemplateAsset('dessert'),
     ]);
     const cards = [
-      { name: '手冲浅烘', score: '9.2', note: '果酸清亮' },
-      { name: '季节沙拉', score: '8.8', note: '口感利落' },
-      { name: '市集面包', score: '9.0', note: '外脆内软' },
-      { name: '花茶冷泡', score: '8.6', note: '尾韵干净' },
+      { name: '虾汤拉面', score: '9.2', note: '汤底清亮' },
+      { name: '全麦切片', score: '9.0', note: '外脆内软' },
+      { name: '青柠冷泡', score: '8.8', note: '尾韵干净' },
+      { name: '莓果千层', score: '8.6', note: '酸甜刚好' },
     ];
     const pad = 40;
     const headH = 220;
@@ -781,11 +783,11 @@ const sigTravelListicle: BuiltinTemplate = {
     ];
     // Paint header + captions after photos so cover overflow cannot bury type.
     nodes.push(
-      makeRoleText(frameId, 'meta', 'E S C A P E   M A P   ·   4   S T O P S', pad, 168, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '四季路线  ·  四站', pad, 168, XHS_SIG_RAMP, {
         name: '刊头',
         color: 'rgba(244,240,230,0.55)',
         fontFamily: FONT_META,
-        fontSize: 14,
+        fontSize: 16,
       }),
       makeRoleText(frameId, 'display', '四季四站', pad, 232, XHS_SIG_RAMP, {
         name: '标题',
@@ -881,28 +883,34 @@ const sigMemoUiHabits: BuiltinTemplate = {
       '睡前写三行总结',
     ];
     nodes.push(
-      makeRoleText(frameId, 'display', '六大学习习惯', 64, 100, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'display', '六大学习习惯', 64, 88, XHS_SIG_RAMP, {
         name: '标题',
         color: ink,
         fontFamily: FONT_SONG,
         fontSize: 48,
       }),
-      makeRoleText(frameId, 'caption', 'memo  ·  habits that stick', 64, 156, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'caption', '记事本  ·  养成即可', 64, 148, XHS_SIG_RAMP, {
         name: '副标',
         color: 'rgba(26,21,16,0.42)',
         fontFamily: FONT_META,
         fontSize: 18,
       }),
+      makeLine(frameId, 64, 188, 120, 0, {
+        stroke: ink,
+        strokeWidth: 2,
+        name: '标题线',
+        locked: true,
+      }),
     );
     habits.forEach((h, i) => {
-      const yy = 240 + i * 160;
+      const yy = 236 + i * 156;
       if (i % 2 === 0) {
         nodes.push(
           makeVeil(frameId, {
             x: 56,
             y: yy - 28,
             width: W - 112,
-            height: 80,
+            height: 84,
             fill: hi,
             name: `高亮${i + 1}`,
           }),

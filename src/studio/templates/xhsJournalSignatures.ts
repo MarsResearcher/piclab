@@ -95,7 +95,7 @@ const sigJournalSpring: BuiltinTemplate = {
           radius: 20,
         },
       }),
-      makeRoleText(frameId, 'meta', 'SPRING  ·  VOL. 03', pad + 56, pad + 72, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '春日  ·  第 03 期', pad + 56, pad + 72, XHS_SIG_RAMP, {
         name: '副标',
         color: accent,
         fontFamily: FONT_META,
@@ -222,7 +222,7 @@ const sigJournalWishlist: BuiltinTemplate = {
           paper: PAPER,
         },
       }),
-      makeRoleText(frameId, 'meta', 'WISHLIST  ·  2026', paperX + 88, paperY + 64, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '愿望清单  ·  2026', paperX + 88, paperY + 64, XHS_SIG_RAMP, {
         name: '副标',
         color: accent,
         fontFamily: FONT_META,
@@ -406,7 +406,7 @@ const sigJournalTime: BuiltinTemplate = {
           radius: 16,
         },
       }),
-      makeRoleText(frameId, 'meta', 'FOCUS  ·  NOTE', cardX + 56, cardY + 64, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '专注  ·  时间管理', cardX + 56, cardY + 64, XHS_SIG_RAMP, {
         name: '标签',
         color: accent,
         fontFamily: FONT_META,
@@ -599,7 +599,7 @@ const sigJournalSticky: BuiltinTemplate = {
         fontFamily: FONT_SONG,
         fontSize: 48,
       }),
-      makeRoleText(frameId, 'meta', 'before  ·  during  ·  after', W / 2, 160, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '做前  ·  做中  ·  做后', W / 2, 160, XHS_SIG_RAMP, {
         name: '副标',
         align: 'center',
         color: MUTE,
@@ -701,7 +701,7 @@ const sigJournalTorn: BuiltinTemplate = {
         fill: 'rgba(138,107,90,0.45)',
         deg: -4,
       }),
-      makeRoleText(frameId, 'meta', 'TODAY  ·  NOTE', W / 2, 220, XHS_SIG_RAMP, {
+      makeRoleText(frameId, 'meta', '今日  ·  随记', W / 2, 220, XHS_SIG_RAMP, {
         name: '标签',
         align: 'center',
         color: accent,

@@ -467,7 +467,7 @@ export function buildXhsSkinChrome(frameId: string, theme: XhsTheme): SceneNode[
           name: `${p}Spine`,
         }),
       );
-      const folio = makeRoleText(frameId, 'meta', 'VOL. 03', XHS_W - m, 88, ramp, {
+      const folio = makeRoleText(frameId, 'meta', '\u7b2c 03 \u671f', XHS_W - m, 88, ramp, {
         name: `${p}Folio`,
         align: 'right',
         color: pal.muted,

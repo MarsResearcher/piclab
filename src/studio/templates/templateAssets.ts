@@ -65,6 +65,12 @@ const FALLBACK_COLORS: Record<string, [string, string]> = {
   paper: ['#e8e2d4', '#b8a890'],
   stone: ['#505458', '#a8acb0'],
   product: ['#f0f0f0', '#303038'],
+  bakery: ['#c4a060', '#f0e8d8'],
+  drink: ['#1a2818', '#c8a060'],
+  noodles: ['#3a3020', '#e0a060'],
+  dessert: ['#2a1818', '#e08090'],
+  run: ['#1a3040', '#80a0b0'],
+  lift: ['#1a1a1e', '#606068'],
 };
 
 async function decodeUrl(url: string): Promise<ImageData> {

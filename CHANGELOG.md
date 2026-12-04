@@ -5,6 +5,15 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [0.1.31] — 2026-12-04
+
+### Changed
+
+- Slice 1 leftovers: plain longform wraps fully (no mid-sentence clip); 探店测评 gets own cafe plates (noodles/bakery/drink/dessert); 城市训练周记 uses honest run + lift photos
+- Home: search + 项目/模板/图片 toolbar stays sticky under the brand header (was never removed — prior after-shot scrolled past it); 核心路径 banner unchanged
+- Slice 2 craft: body / tips / summary / stats / cover Chinese-first; journals + memo + travel listicle mastheads; product square「新品」; drop bento corner chips on tips/stats
+- Stock catalog +6 licensed plates; CREDITS.md updated; preview cache `v42`
+
 ## [0.1.30] — 2026-12-04
 
 ### Changed
